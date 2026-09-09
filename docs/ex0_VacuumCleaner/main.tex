@@ -14,6 +14,9 @@
 \usepackage[alf]{abntex2cite}
 
 \usepackage{tcolorbox}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{amsmath}
 
 \author{Gabriel Pereira de Carvalho \\ NUSP: 11257668}
 \date{\today}
@@ -25,10 +28,168 @@
 \maketitle
 
 \begin{tcolorbox}
+\textbf{ENUNCIADO DA ATIVIDADE} \\
 Utilizando a linguagem de programação de sua escolha, recupere no \href{https://github.com/aimacode}{\textcolor{blue}{repositório do AIMA}} o código do agente aspirador de pó e faça alguns testes. Gere um relatório em pdf (máximo de 3 páginas) com a análise dos resultados obtidos, utilizando os conceitos de PEAS.
 \end{tcolorbox}
 
+\begin{tcolorbox}[colback=red!5!white, colframe=white]
+Os experimentos foram feitos na linguagem Python (repositório \href{https://github.com/aimacode/aima-python}{\textcolor{blue}{aima-python}}) com o script \href{https://github.com/aimacode/aima-python/blob/master/gui/vacuum_agent.py}{vacuum\_agent.py} que fornece uma interface gráfica para visualização do agente variando o tipo de programa do agente descritos nas classes do script \href{https://github.com/aimacode/aima-python/blob/master/aima/agents.py}{\textcolor{blue}{aima/agents.py}}.
+\end{tcolorbox}
 
+\subsection*{Descrição PEAS}
 
+Primeiramente, ao analisar o código do script \href{https://github.com/aimacode/aima-python/blob/master/gui/vacuum_agent.py}{vacuum\_agent.py}, podemos identificar os conceitos de PEAS que vimos em aula para descrever agentes.
+
+O \textbf{Environment} é um espaço discreto composto por duas posições \textit{loc\_A} = (0,0) e \textit{loc\_B} = (1,0), em que cada localização pode assumir o estado de \textit{Clean} ou \textit{Dirty}.
+
+Na função \texttt{percept} vemos descritos os \texttt{Sensors} do agente que retornam a sua localização atual e o estado limpo/sujo daquela posição (\textit{agent.location}, \textit{self.status[agent.location]}).
+
+Na função \texttt{execute\_action} vemos descritas os \textbf{Actuators} das ações que o agente aspirador de pó pode realizar no ambiente (\textit{Right}, \textit{Left}, \textit{Suck} e \textit{NoOp}). De acordo com a ação realizada, os atuadores dessa função modificam a posição do agente (parâmetro \textit{agent.location}) e o estado limpo ou sujo da posição (parâmetro \textit{status[agent.location]}) e também a \textbf{Performance Measure} para o agente (parâmetro \textit{agent.performance}) que é incrementada em +10 quando a ação \textit{Suck} limpa a posição do agente e decrementada por -1 quando as ações \textit{Right} e \textit{Left} são executadas. A ação \textit{NoOp} é omitida porque não requer nenhum tipo de ação dos atuadores.
+
+\subsection*{Reflex Vacuum Agent}
+
+\begin{figure}[htbp]
+    \centering
+    % Figura t=0
+    \begin{subcaptionbox}{$t=0$\label{fig:t0}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/reflex_agent0.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=1
+    \begin{subcaptionbox}{$t=1$\label{fig:t1}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/reflex_agent1.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=2
+    \begin{subcaptionbox}{$t=2$\label{fig:t2}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/reflex_agent2.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=3
+    \begin{subcaptionbox}{$t=3$\label{fig:t3}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/reflex_agent3.png}
+    }
+    \end{subcaptionbox}
+
+    \caption{Sequência de ações do agente aspirador de pó com programa \textbf{simple reflex agent}.}
+    \label{fig:sequencia_agente}
+\end{figure}
+
+O script base para o agente do aspirador de pó implementa um \textbf{simple reflex agent}, Se trata de um agente sem memória de estados anteriores que a cada instante $t$ age apenas de acordo com o percept retornado pelo seus sensores. No caso, se a posição está suja ele realiza a ação \textit{Suck} senão, se desloca para a outra posição com a ação \textit{Right} (se a posição atual for igual a A) ou \textit{Left} (se a posição atual for igual a B).
+
+Ao pressionar o botão \textbf{Next}, a interface gráfica se atualiza de acordo com a ação do agente. Na Figura \ref{fig:sequencia_agente} vemos uma sequência de ações realizadas pelo \textbf{simple reflex agent}.
+
+O ambiente inicial mostrado é $(\text{A}, \text{clean}), (\text{B}, \text{dirty})$ com o agente na posição A. Recebendo o percept $(\text{A}, \text{clean})$, o agente escolhe a ação \textit{Right} e se desloca para a posição B, a métrica de performance aqui é $0 -1 = -1$. Então, recebendo o percept $(\text{B}, \text{dirty})$, o agente escolhe a ação \textit{Suck} e limpa a posição \text{B}, a métrica de performance atualizada é $-1 + 10 = +9$. O próximo percept é $(\text{B}, \text{clean})$, o agente escolhe a ação \textit{Left} e retorna à posição \text{A}, a métrica de performance atualizada é $+9 - 1 = +8$. Uma vez que ambas as posições estão limpas o agente vai continuar se deslocando entre as posições e degradando sua métrica de performance até que a execução do programa seja terminada.
+
+\subsection*{Random Vacuum Agent}
+
+Podemos modificar o script para instanciar tipos diferentes de programa no agente aspirador de pó e verificar como isso impacta o seu comportamento na simulação gráfica. Aqui, experimentamos com o programa \texttt{RandomVacuumAgent} que a cada rodada independente do percept realiza uma das ações \textit{Right}, \textit{Left}, \textit{Suck} ou \textit{NoOp} com probabilidade $\frac{1}{4}$.
+
+\begin{figure}[htbp]
+    \centering
+    % Figura t=0
+    \begin{subcaptionbox}{$t=0$\label{fig:t0}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/random_agent0.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=1
+    \begin{subcaptionbox}{$t=1$\label{fig:t1}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/random_agent1.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=2
+    \begin{subcaptionbox}{$t=2$\label{fig:t2}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/random_agent2.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=3
+    \begin{subcaptionbox}{$t=3$\label{fig:t3}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/random_agent3.png}
+    }
+    \end{subcaptionbox}
+
+    \caption{Sequência de ações do agente aspirador de pó com programa \textbf{random agent}.}
+    \label{fig:sequencia_agente2}
+\end{figure}
+
+Na Figura \ref{fig:sequencia_agente2} vemos uma sequência de ações realizadas pelo \textbf{random agent}. O ambiente inicial mostrado é $(\text{A}, \text{dirty}), (\text{B}, \text{dirty})$ com o agente na posição B. Por sorte, o agente escolhe a ação \textit{Suck} o agente escolhe a ação \textit{Suck} e limpa a posição \text{B} sem levar o percept $(\text{B}, \text{dirty})$ em consideração, a métrica de performance é $0 + 10 = +10$. Em seguida, o agente escolhe a ação \textit{Left} e retorna à posição \text{A}, a métrica de performance atualizada é $+10 - 1 = +9$. Então, apesar de estar novamente numa posição suja, o agente escolhe a ação \textit{Right} e retorna para a posição B, a métrica de performance atualizada é $+9 - 1 = +8$. Vale observar que, nesse caso, não temos nenhuma garantia de que o agente irá limpar as duas posições.
+
+\subsection*{Table Driven Vacuum Agent}
+
+O próximo programa a testar para o agente aspirador de pó é o \textbf{table-driven} que tira proveito do número pequeno de sequências de percepts possíveis no ambiente para tabelar para cada sequência qual a melhor ação a ser tomada. Dessa forma, temos uma garantia que após três rodadas de percepts ambas as posições estarão limpas e o agente vai parar de mexer, o que apenas degradaria sua métrica de performance.
+
+\begin{figure}[htbp]
+    \centering
+    % Figura t=0
+    \begin{subcaptionbox}{$t=0$\label{fig:t0}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/table_agent0.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=1
+    \begin{subcaptionbox}{$t=1$\label{fig:t1}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/table_agent1.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=2
+    \begin{subcaptionbox}{$t=2$\label{fig:t2}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/table_agent2.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=3
+    \begin{subcaptionbox}{$t=3$\label{fig:t3}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/table_agent3.png}
+    }
+    \end{subcaptionbox}
+
+    \caption{Sequência de ações do agente aspirador de pó com programa \textbf{table driven}.}
+    \label{fig:sequencia_agente3}
+\end{figure}
+
+Na Figura \ref{fig:sequencia_agente3} vemos que começando com ambas as posições sujas, o agente com programa \textbf{table driven} limpa sua posição inicial, se desloca para a próxima, limpa ela também e então realiza apenas ações \textit{NoOp}.
+
+\subsection*{Model Based Vacuum Agent}
+
+O último tipo de programa definido no script \href{https://github.com/aimacode/aima-python/blob/master/aima/agents.py}{\textcolor{blue}{aima/agents.py}} é o programa \textbf{model based} que armazena na variável \texttt{model} uma tupla $(\text{estado A}, \text{estado B})$ contendo o conhecimento atual do agente sobre o estado do ambiente.
+
+\begin{figure}[htbp]
+    \centering
+    % Figura t=0
+    \begin{subcaptionbox}{$t=0$\label{fig:t0}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/model_agent0.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=1
+    \begin{subcaptionbox}{$t=1$\label{fig:t1}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/model_agent1.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=2
+    \begin{subcaptionbox}{$t=2$\label{fig:t2}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/model_agent2.png}
+    }
+    \end{subcaptionbox}
+    \hfill$\rightarrow$\hfill
+    % Figura t=3
+    \begin{subcaptionbox}{$t=3$\label{fig:t3}}[0.21\textwidth]{
+        \includegraphics[width=\linewidth]{images/model_agent3.png}
+    }
+    \end{subcaptionbox}
+
+    \caption{Sequência de ações do agente aspirador de pó com programa \textbf{model based}.}
+    \label{fig:sequencia_agente4}
+\end{figure}
+
+Na Figura \ref{fig:sequencia_agente4} vemos que o comportamento observado é ótimo assim como era o caso do programa \textbf{table driven}. O agente limpa a posição suja na primeira vez em que chega nela e recebe a informação do percept e uma vez que ambas as posições estão limpas ele realiza apenas ações \textit{NoOp} para não degradar sua métrica de performance.
 
 \end{document}
