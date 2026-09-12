@@ -2,9 +2,11 @@ import sys
 import os.path
 from tkinter import *
 
-from aima.agents import *
+# fix keep script in subfolder AND import from aima
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from aima.agents import *
 
 loc_A, loc_B = (0, 0), (1, 0)  # The two locations for the Vacuum world
 
