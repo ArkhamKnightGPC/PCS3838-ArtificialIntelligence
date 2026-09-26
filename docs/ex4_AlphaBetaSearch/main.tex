@@ -1,0 +1,47 @@
+\documentclass[a4paper, 10pt]{article}
+% You can change the parameters: here are the available options:
+% - a4paper
+% - fancysections
+% - notitlepage ou titlepage
+% - onside ou twoside
+% - sectionmark
+% - chaptermark (for books and reports
+% - pagenumber
+% - enmanquedinspiration (lacking inspiration)
+\usepackage[a4paper,  fancysections,  notitlepage]{pdfEPUSP}
+\usepackage[portuguese]{babel}
+\usepackage[hidelinks]{hyperref}
+\usepackage[alf]{abntex2cite}
+
+\usepackage{tcolorbox}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{amsmath}
+
+\author{Gabriel Pereira de Carvalho \\ NUSP: 11257668}
+\date{\today}
+\title{Exercício 4: Corte alfa-beta em jogos}
+\subtitle{PCS3838: Inteligência Artificial}
+
+\begin{document}
+
+\maketitle
+
+\begin{tcolorbox}[colback=white, colframe=black]
+\textbf{ENUNCIADO DA ATIVIDADE} \\
+Simule a execução do algoritmo de poda alfa-beta para a árvore de jogo representada na Figura \ref{fig:arvore}.
+\begin{itemize}
+    \item Indique claramente onde ocorrem os cortes alfa e beta.
+    \item Quantos nós deixaram de ser analisados?
+\end{itemize}
+
+\vspace{.5cm}
+
+\centering
+\includegraphics[width=.8\textwidth]{images/ex4_AlphaBetaSearch.png}
+\captionof{figure}{Árvore de jogo para o exercício}
+\label{fig:arvore}
+\end{tcolorbox}
+
+\end{document}
