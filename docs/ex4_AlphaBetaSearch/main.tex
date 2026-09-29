@@ -1,28 +1,20 @@
 \documentclass[a4paper, 10pt]{article}
-% You can change the parameters: here are the available options:
-% - a4paper
-% - fancysections
-% - notitlepage ou titlepage
-% - onside ou twoside
-% - sectionmark
-% - chaptermark (for books and reports
-% - pagenumber
-% - enmanquedinspiration (lacking inspiration)
-\usepackage[a4paper,  fancysections,  notitlepage]{pdfEPUSP}
+
+\usepackage[a4paper, fancysections, notitlepage]{pdfEPUSP}
 \usepackage[portuguese]{babel}
 \usepackage[hidelinks]{hyperref}
 \usepackage[alf]{abntex2cite}
 
 \usepackage{tcolorbox}
-\usepackage{caption}
+\usepackage[hypcap=false]{caption}
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{amsmath}
+\usepackage[ruled,vlined]{algorithm2e}
 
 \author{Gabriel Pereira de Carvalho \\ NUSP: 11257668}
 \date{\today}
-\title{Exercício 4: Corte alfa-beta em jogos}
-\subtitle{PCS3838: Inteligência Artificial}
+\title{Corte alfa-beta em jogos \\ \large PCS3838: Inteligência Artificial}
 
 \begin{document}
 
@@ -43,5 +35,84 @@ Simule a execução do algoritmo de poda alfa-beta para a árvore de jogo repres
 \captionof{figure}{Árvore de jogo para o exercício}
 \label{fig:arvore}
 \end{tcolorbox}
+
+Adicionei rótulos na figura para facilitar referências a alguns nós internos da árvore de jogo no texto. Em vermelho está o jogador para cada nível da árvore de jogo, $\texttt{MAX}$ que quer maximizar o valor de utilidade da raíz e $\texttt{MIN}$ que quer minimizar o valor de utilidade da raíz.
+
+Vamos simular a busca em profundidade, assim como discutimos no exemplo em aula, a ordem de prioridade para colocar os nós sucessores na fronteira é da esquerda para direita. Colocamos o nó no topo da pilha e retiramos e processamos o nó apenas depois que a subárvore dele já foi processada (como a folha não tem sucessores, ela é retirada e processada logo após ser inserida).
+
+\newpage
+
+\begin{tcolorbox}[colback=blue!15!white, colframe=black]
+Coloquei abaixo a simulação passo a passo da execução do algoritmo. Aqui, coloquei um resumo das conclusões tiradas na simulação com as respostas das duas questões colocadas no exercício.
+
+\begin{itemize}
+    \item Ocorrência de cortes:
+    \begin{enumerate}
+        \item A subárvore do nó $\texttt{K}$ é cortada porque sabemos que $\alpha_{\texttt{E}} = \mathrm{max}(\beta_{\texttt{J}}, \beta_{\texttt{K}}) \geq \beta_{\texttt{J}} = 6$ após processar a subárvore do nó $\texttt{J}$ e como sabemos que $\beta_{\texttt{B}} = \mathrm{min}(\alpha_{\texttt{D}}, \alpha_{\texttt{E}})$ com $\alpha_{\texttt{D}} = 2$ então o valor de minimax de $\texttt{B}$ não será afetado pela subárvore do nó $\texttt{K}$.
+        \item A folha de valor $x = 14$ na subárvore do nó $\texttt{M}$ é cortada porque sabemos que $\beta_{\texttt{M}} = \mathrm{min}(2, x) \leq 2$ após processar a primeira folha na subárvore do nó $\texttt{M}$ e como sabemos que $\alpha_{\texttt{F}} = \mathrm{max}(\beta_{\texttt{L}}, \beta_{\texttt{M}})$ com $\beta_{\texttt{L}} = 3$ então o valor de minimax de $\texttt{M}$ não será afetado qualquer que seja o valor de $x$.
+        \item A subárvore do nó $\texttt{O}$ é cortada porque sabemos que $\alpha_{\texttt{G}} = \mathrm{max}(\alpha_{\texttt{N}}, \alpha_{\texttt{O}}) \geq \alpha_{\texttt{N}} = 8$ após processar a subárvore do nó $\texttt{N}$ e como sabemos que $\beta_{\texttt{C}} = \mathrm{min}(\alpha_{\texttt{F}}, \alpha_{\texttt{G}})$ com $\alpha_{\texttt{F}} = 3$ então o valor de minimax de $\texttt{G}$ não será afetado pela subárvore do nó $\texttt{O}$.
+    \end{enumerate}
+    \item $7$ não foram analisados: subárvore do nó $\texttt{K}$, subárvore do nó $\texttt{O}$ e a folha de valor $14$ como mostrado na Figura \ref{fig:arvore_podados}
+\end{itemize}
+
+\vspace{.5cm}
+
+\centering
+\includegraphics[width=.8\textwidth]{images/ex4_AlphaBetaSearch_PrunedNodes.png}
+\captionof{figure}{Árvore de jogo com nós podados contornados com vermelho}
+\label{fig:arvore_podados}
+\end{tcolorbox}
+
+Iniciamos os valores de $\alpha$ e $\beta$ dos nós internos com
+
+\begin{align*}
+    \begin{cases}
+        \alpha_{\texttt{A}} = \alpha_{\texttt{D}} = \alpha_{\texttt{E}} = \alpha_{\texttt{F}} = \alpha_{\texttt{G}} = -\infty \\
+        \beta_{\texttt{B}} = \beta_{\texttt{C}} = \beta_{\texttt{H}} = \beta_{\texttt{J}} = \beta_{\texttt{K}} = \beta_{\texttt{L}} = \beta_{\texttt{M}} = \beta_{\texttt{N}} = \beta_{\texttt{O}} = +\infty
+    \end{cases}
+\end{align*}
+
+Começamos expandindo a fronteira empilhando nós até chegar na primeira folha $\texttt{A} \to \texttt{B} \to \texttt{D} \to \texttt{H} \to \ldots$.
+
+\begin{align*}
+    \text{ao retirar a primeira folha da fronteira, atualizamos } &\beta_{\texttt{H}} = \min(+\infty, 2) = 2 \\
+    \text{na segunda folha, temos } &\beta_{\texttt{H}} = \min(2, 8) = 2
+\end{align*}
+
+Sabendo que $\beta_{\texttt{H}} = 2$, analisamos as folhas na subárvore do nó $\texttt{I}$,
+
+\begin{align*}
+    \text{ao retirar a primeira folha do nó $\texttt{I}$ da fronteira, atualizamos } &\beta_{\texttt{I}} = \min(+\infty, 3) = 3 \text{ como esse valor é maior que o valor de $\beta_{\texttt{H}}$ não podamos a segunda folha do nó $\texttt{I}$}\\
+    \text{na segunda folha, temos } &\beta_{\texttt{I}} = \min(3, 1) = 1
+\end{align*}
+
+Com isso, temos $\alpha_\texttt{D} = \mathrm{max}(\beta_{\texttt{H}}, \beta_{\texttt{I}}) = \mathrm{max}(2, 1) = 2$. Seguimos expandindo a fronteira com a subárvore do nó $\texttt{E}$ até atingir uma folha pelo caminho $\texttt{A} \to \texttt{B} \to \texttt{E} \to \texttt{J} \to \ldots$.
+
+\begin{align*}
+    \text{ao retirar a primeira folha do nó $\texttt{J}$ da fronteira, atualizamos } &\beta_{\texttt{J}} = \min(+\infty, 6) = 6 \\
+    \text{na segunda folha, temos } &\beta_{\texttt{H}} = \min(6, 9) = 6
+\end{align*}
+
+Sabendo que $\beta_{\texttt{J}} = 6$, e com isso sabemos que podemos podar a subárvore do nó $\texttt{K}$ porque $\alpha_{\texttt{E}} = \max(\alpha_{\texttt{J}}, \alpha_{\texttt{K}}) \geq \alpha_{\texttt{J}} = 6$ e como sabemos que $\beta_{\texttt{B}} = \mathrm{min}(\alpha_{\texttt{D}}, \alpha_{\texttt{E}})$ com $\alpha_{\texttt{D}} = 2$ então os valores na subárvore do nó $\texttt{K}$ não vão afetar o valor minimax de $\texttt{B}$.
+
+Com isso concluimos que $\beta_{\texttt{B}} = 2$. Seguimos expandindo a fronteira com a subárvore do nó $\texttt{C}$ até atingir uma folha pelo caminho $\texttt{A} \to \texttt{C} \to \texttt{F} \to \texttt{L} \to \ldots$.
+
+\begin{align*}
+    \text{ao retirar a primeira folha do nó $\texttt{L}$  da fronteira, atualizamos } &\beta_{\texttt{L}} = \min(+\infty, 3) = 3 \\
+    \text{na segunda folha, temos } &\beta_{\texttt{L}} = \min(3, 10) = 3
+\end{align*}
+
+Sabendo que $\beta_{\texttt{L}} = 3$, analisamos as folhas na subárvore do nó $\texttt{M}$.
+
+Ao retirar a primeira folha do nó $\texttt{M}$ da fronteira, atualizamos $\beta_{\texttt{M}} = \min(+\infty, 2) = 2$ como esse valor já é menor que o valor de $\beta_{\texttt{L}}$ podamos a segunda folha do nó $\texttt{M}$ uma vez que $\beta_{\texttt{M}} \leq 2$ garante que $\alpha_{\texttt{F}} = 3$.
+
+Com isso, $\beta_{\texttt{C}} = 3$ e seguimos expandindo a fronteira com a subárvore do nó $\texttt{C}$ até atingir uma folha pelo caminho $\texttt{A} \to \texttt{C} \to \texttt{G} \to \texttt{N} \to \ldots$.
+
+\begin{align*}
+    \text{ao retirar a primeira folha do nó $\texttt{N}$  da fronteira, atualizamos } &\beta_{\texttt{N}} = \min(+\infty, 16) = 16 \\
+    \text{na segunda folha, temos } &\beta_{\texttt{N}} = \min(16, 8) = 8.
+\end{align*}
+
+Observe que $\beta_{\texttt{N}} = 8$ garante que $\alpha_{\texttt{G}} \geq 8$. Como $\beta_{\texttt{C}} = \min(\alpha_{\texttt{F}}, \alpha{\texttt{G}})$ e $\alpha_{\texttt{F}} = 3$ então podemos podar a subárvore do nó $\texttt{O}$.
 
 \end{document}
