@@ -1,0 +1,130 @@
+\documentclass[a4paper, 10pt]{article}
+
+\usepackage[a4paper, fancysections, notitlepage]{pdfEPUSP}
+\usepackage[portuguese]{babel}
+\usepackage[hidelinks]{hyperref}
+\usepackage[alf]{abntex2cite}
+\usepackage{enumitem}
+
+\usepackage{tcolorbox}
+\usepackage[hypcap=false]{caption}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[ruled,vlined]{algorithm2e}
+
+\author{Gabriel Pereira de Carvalho \\ NUSP: 11257668}
+\date{\today}
+\title{Resolução por refutação \\ \large PCS3838: Inteligência Artificial}
+
+\begin{document}
+
+\maketitle
+
+\begin{tcolorbox}[colback=white, colframe=black]
+\textbf{ENUNCIADO DA ATIVIDADE} \\
+Considere o seguinte conteúdo de uma base de conhecimento:
+\begin{enumerate}
+    \item Todo engenheiro que trabalha na Petrobrás terá estabilidade no emprego nos próximos 5 anos e será reconhecido nacionalmente por seu trabalho nos próximos 10 anos.
+    \item Existe um engenheiro que trabalha na Petrobrás e será presidente do STF.
+\end{enumerate}
+Pede-se:
+\begin{enumerate}[label=\alph*]
+    \item Represente esta base em lógica de predicados; indique claramente quais são os predicados, funções, variáveis, etc...
+    \item Usando refutação por resolução, tente demonstrar que a sentença abaixo é consequência lógica da base:
+    \begin{itemize}
+        \item Todo engenheiro que trabalha na Petrobrás será reconhecido nacionalmente por seu trabalho nos próximos 10 anos e será presidente do STF.
+    \end{itemize}
+    \item Ainda usando refutação por resolução, tente demonstrar que a sentença abaixo é consequência lógica da base:
+    \begin{itemize}
+        \item Algum engenheiro que trabalha na Petrobrás será reconhecido nacionalmente por seu trabalho nos próximos 10 anos e será presidente do STF.
+    \end{itemize}
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection*{Item (a): Representação em Lógica de Predicados}
+
+Começando definindo os diferentes predicados identificados no enunciado do exercício:
+
+\begin{itemize}
+    \item $E(x)$: $x$ é engenheiro
+    \item $P(x)$: $x$ trabalha na Petrobrás
+    \item $Est(x)$: $x$ terá estabilidade no emprego nos próximos 5 anos
+    \item $R(x)$: $x$ será reconhecido nacionalmente por seu trabalho nos próximos 10 anos
+    \item $S(x)$: $x$ será presidente do STF
+\end{itemize}
+
+Com isso podemos formalizar as duas sentenças na base de conhecimento:
+
+\begin{itemize}
+    \item \textbf{Sentença 1:} ``Todo engenheiro que trabalha na Petrobrás terá estabilidade no emprego nos próximos 5 anos e será reconhecido nacionalmente por seu trabalho nos próximos 10 anos.''
+    \[
+    \forall x \, ((E(x) \land P(x)) \to (Est(x) \land R(x)))
+    \]
+
+    \item \textbf{Sentença 2:} ``Existe um engenheiro que trabalha na Petrobrás e será presidente do STF.''
+    \[
+    \exists x \, (E(x) \land P(x) \land S(x))
+    \]
+\end{itemize}
+
+\subsection*{Item (b): Demonstração por Refutação}
+
+Antes de tentar demonstrar a sentença, é importante transformar as sentenças na nossa base de conhecimento para a forma clausal como fizemos em aula.
+
+Para a sentença 1, começamos eliminando a implicação
+$$ \neg (E(x) \land P(x)) \lor (Est(x) \land R(x)) $$
+e aplicando as leis de De Morgan para distribuir a negação
+$$ (\neg E(x) \lor \neg P(x)) \lor (Est(x) \land R(x)) $$
+podemos transformar isso em duas sentenças apenas com disjunções
+\begin{itemize}
+    \item $\neg E(x) \lor \neg P(x) \lor Est(x)$
+    \item $\neg E(x) \lor \neg P(x) \lor R(x)$
+\end{itemize}
+
+
+\paragraph{Conversão da Sentença 2:}
+\begin{enumerate}
+    \item Skolemização (substituindo $x$ por uma constante de Skolem $c$):
+    \[
+    E(c) \land P(c) \land S(c)
+    \]
+    \item Obtenção das cláusulas:
+    \begin{itemize}
+        \item \textbf{Cláusula 3 ($C_3$):} $E(c)$
+        \item \textbf{Cláusula 4 ($C_4$):} $P(c)$
+        \item \textbf{Cláusula 5 ($C_5$):} $S(c)$
+    \end{itemize}
+\end{enumerate}
+
+Agora, podemos formalizar a sentença que queremos provar "Todo engenheiro que trabalha na Petrobrás será reconhecido nacionalmente por seu trabalho nos próximos 10 anos e será presidente do STF."
+
+Com os predicados que definimos, temos:
+\[
+\forall x \, ((E(x) \land P(x)) \to (R(x) \land S(x)))
+\]
+
+Para fazer uma prova por refutação, queremos derivar uma sentença falsa partindo da negação dessa sentença que queremos provar. Logo, começamos negando a sentença:
+\[
+\neg \forall x \, ((E(x) \land P(x)) \to (R(x) \land S(x)))
+\]
+\[
+\equiv \exists x \, \neg (\neg (E(x) \land P(x)) \lor (R(x) \land S(x)))
+\]
+\[
+\equiv \exists x \, (E(x) \land P(x) \land \neg (R(x) \land S(x)))
+\]
+\[
+\equiv \exists x \, (E(x) \land P(x) \land (\neg R(x) \lor \neg S(x)))
+\]
+
+
+\subsection*{Item (c): Demonstração por Refutação}
+
+
+\begin{tcolorbox}[colback=white, colframe=red]
+Eu vi esse exercício brotar no moodle na manhã da sexta-feira (dia 9 de outubro), um pouco antes da aula... sinto muito por não conseguir entregar uma solução completa, mas espero sinceramente que como a aula desse exercício foi dada na segunda-feira teremos uma extensão nesse prazo, especialmente porque a atividade não estava visível para nós no Moodle.
+\end{tcolorbox}
+
+\end{document}
