@@ -1,0 +1,140 @@
+\documentclass[a4paper, 10pt]{article}
+
+\usepackage[a4paper, fancysections, notitlepage]{pdfEPUSP}
+\usepackage[portuguese]{babel}
+\usepackage[hidelinks]{hyperref}
+\usepackage[alf]{abntex2cite}
+\usepackage{enumitem}
+
+\usepackage{tcolorbox}
+\usepackage[hypcap=false]{caption}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[ruled,vlined]{algorithm2e}
+
+\author{Gabriel Pereira de Carvalho \\ NUSP: 11257668}
+\date{\today}
+\title{Exercício de lógica \\ \large PCS3838: Inteligência Artificial}
+
+\begin{document}
+
+\maketitle
+
+\begin{tcolorbox}[colback=white, colframe=black]
+\textbf{ENUNCIADO DA ATIVIDADE} \\
+Seja uma base de conhecimento, sobre torcedores do futebol paulista, cujo conteúdo é o
+seguinte:
+\begin{enumerate}
+    \item Todo indivíduo é torcedor do Corinthians, ou do Palmeiras, ou do São Paulo ou do
+Santos ou da Portuguesa.
+    \item Existe um torcedor da Portuguesa que todos os torcedores do Santos apreciam.
+    \item Todo torcedor do Palmeiras detesta qualquer torcedor do Corinthians.
+    \item Todo torcedor que detesta um outro briga com este no estádio.
+    \item Sempre que um torcedor briga com outro no estádio, tanto o primeiro como o segundo
+saem machucados.
+\end{enumerate}
+Pede-se:
+\begin{itemize}
+    \item Represente esta base em lógica de predicados.
+    \item Transforme esta base para a forma clausal.
+    \item Tente inferir, utizando refutação por resolução, que: “Qualquer corinthiano ou palmeirense sai machucado do estádio”.
+    \item Esta inferência poderia ser gerada utilizando apenas a regra de Modus Ponens Generalizado?
+    \item Seria possível implementar esta base na linguagem Prolog? Por que?
+\end{itemize}
+\end{tcolorbox}
+
+\subsection*{Item (a)}
+
+Começando definindo os diferentes predicados identificados no enunciado do exercício:
+
+\begin{itemize}
+    \item $\mathrm{Cor}(x)$: $x$ é torcedor do Corinthians;
+    \item $\mathrm{Pal}(x)$: $x$ é torcedor do Palmeiras;
+    \item $\mathrm{Sp}(x)$: $x$ é torcedor do São Paulo;
+    \item $\mathrm{San}(x)$: $x$ é torcedor do Santos;
+    \item $\mathrm{Por}(x)$: $x$ é torcedor da Portuguesa;
+    \item $\mathrm{Aprecia}(x,y)$: $x$ aprecia $y$;
+    \item $\mathrm{Detesta}(x,y)$: $x$ detesta $y$;
+    \item $\mathrm{Briga}(x,y)$: $x$ briga com $y$ no estádio.
+    \item $\mathrm{Machucado}(x)$: $x$ sai machucado do estádio.
+\end{itemize}
+
+Com isso podemos formalizar as cinco premissas na base de conhecimento:
+
+\begin{itemize}
+    \item \textbf{Premissa P1} $\forall x \, (\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x))$
+    \item \textbf{Premissa P2} $\exists x \, \forall y \, (\mathrm{Por}(x) \land \mathrm{San}(y) \implies \mathrm{Aprecia}(y, x))$
+    \item \textbf{Premissa P3} $\forall x \, \forall y \, (\mathrm{Pal}(x) \land \mathrm{Cor}(y) \implies \mathrm{Detesta}(x, y))$
+    \item \textbf{Premissa P4} $\forall x \, \forall y \, (\mathrm{Detesta}(x,y) \implies \mathrm{Briga}(x,y))$
+    \item \textbf{Premissa P5} $\forall x \, \forall y \, (\mathrm{Briga}(x, y) \implies \mathrm{Machucado}(x) \land \mathrm{Machucado}(y))$
+\end{itemize}
+
+\subsection*{Item (b)}
+
+Para transformar as premissas para forma clausal devemos substituir as implicações $\alpha \implies \beta$ por $\neg\alpha \lor \beta$. Para distribuir as negações em $\alpha$, precisamos usar De Morgan (inverter \texttt{ANDs} e \texttt{ORs}). Obtemos:
+
+\begin{itemize}
+    \item \textbf{Premissa P1} $\forall x \, (\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x))$
+    \item \textbf{Premissa P2} $\exists x \, \forall y \, (\neg\mathrm{Por}(x) \lor \neg\mathrm{San}(y) \lor \mathrm{Aprecia}(y, x))$
+    \item \textbf{Premissa P3} $\forall x \, \forall y \, (\neg\mathrm{Pal}(x) \lor \neg\mathrm{Cor}(y) \lor \mathrm{Detesta}(x, y))$
+    \item \textbf{Premissa P4} $\forall x \, \forall y \, (\neg\mathrm{Detesta}(x,y) \lor \mathrm{Briga}(x,y))$
+    \item \textbf{Premissa P5} $\forall x \, \forall y \, (\neg\mathrm{Briga}(x, y) \lor (\mathrm{Machucado}(x) \land \mathrm{Machucado}(y)))$
+\end{itemize}
+
+Nessa última premissa \textbf{P5}, podemos ainda distribuir a disjunção pelas conjunções
+$$\forall x \, \forall y \, ((\neg\mathrm{Briga}(x, y) \lor \mathrm{Machucado}(x)) \land (\neg\mathrm{Briga}(x, y) \lor \mathrm{Machucado}(y)))$$
+
+\subsection*{Item (c)}
+
+Primeiro, vamos escrever a sentença que queremos provar ("Qualquer corinthiano ou palmeirense sai machucado do estádio") com os predicados que definimos no item (a). Temos
+$$ \mathrm{Cor}(x) \lor \mathrm{Pal}(x) \implies \mathrm{Machucado}(x) $$
+que na forma clausal é
+$$ (\neg\mathrm{Cor}(x) \land \neg\mathrm{Pal}(x)) \lor \mathrm{Machucado}(x) $$
+Para provar usando refutaçao por resolução, vamos adicionar a negação dessa sentença na nossa base de conhecimento e então usar a regra de inferência de resolução para deduzir a cláusula falsa. A negação é
+\begin{itemize}
+    \item \textbf{Premissa P6} $(\mathrm{Cor}(x) \lor \mathrm{Pal}(x)) \land \neg\mathrm{Machucado}(x)$
+\end{itemize}
+Agora, partimos para a demonstração. Temos a seguinte sequência de inferências:
+\begin{enumerate}[label=(\alph*)]
+    \item $\forall x \, \forall y \, ((\mathrm{Cor}(x) \lor \mathrm{Pal}(x)) \land \neg\mathrm{Briga}(x,y))$ \textcolor{red}{Resolução das premissas \textbf{P5} e \textbf{P6} porque temos $\mathrm{Machucado}(x)$ e $\neg\mathrm{Machucado}(x)$}
+    \item $\forall x \, \forall y \, ((\mathrm{Cor}(x) \lor \mathrm{Pal}(x)) \land \neg\mathrm{Detesta}(x,y))$ \textcolor{red}{Resolução das premissas \textbf{(a)} e \textbf{P4} porque temos $\mathrm{Briga}(x,y)$ e $\neg\mathrm{Briga}(x,y)$}
+    \item $\forall x \, \forall y \, ((\mathrm{Cor}(x) \lor \mathrm{Pal}(x)) \land (\neg\mathrm{Pal}(x) \lor \neg\mathrm{Cor}(y)))$ \textcolor{red}{Resolução das premissas \textbf{(b)} e \textbf{P3} porque temos $\mathrm{Detesta}(x,y)$ e $\neg\mathrm{Detesta}(x,y)$}
+    \item $\forall x \, \forall y \, \mathrm{Pal}(x) \land \neg\mathrm{Pal}(x)$ \textcolor{red}{distribuindo a conjunção em (c)}
+\end{enumerate}
+Chegamos na sentença falsa! Logo, podemos concluir que a negação da sentença que adicionamos na base de conhecimento era falsa. Então a sentença original ("Qualquer corinthiano ou palmeirense sai machucado do estádio") é verdadeira.
+
+\subsection*{Item (d)}
+
+Pelo que vimos em aula, no caso geral apenas o MP generalizado não é suficiente para provar uma sentença verdadeira qualquer a partir da base de conhecimento.
+
+Dito isso, tentando nessa caso específico eu acredito que é possível sim fazer a inferência ("Qualquer corinthiano ou palmeirense sai machucado do estádio").
+
+Vamos partir das nossas premissas originais, antes da transformação para forma clausal:
+\begin{itemize}
+    \item \textbf{Premissa P1} $\forall x \, (\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x))$
+    \item \textbf{Premissa P2} $\exists x \, \forall y \, (\mathrm{Por}(x) \land \mathrm{San}(y) \implies \mathrm{Aprecia}(y, x))$
+    \item \textbf{Premissa P3} $\forall x \, \forall y \, (\mathrm{Pal}(x) \land \mathrm{Cor}(y) \implies \mathrm{Detesta}(x, y))$
+    \item \textbf{Premissa P4} $\forall x \, \forall y \, (\mathrm{Detesta}(x,y) \implies \mathrm{Briga}(x,y))$
+    \item \textbf{Premissa P5} $\forall x \, \forall y \, (\mathrm{Briga}(x, y) \implies \mathrm{Machucado}(x) \land \mathrm{Machucado}(y))$
+\end{itemize}
+
+Seja $\mathrm{Fulano}$ um objeto qualquer, vamos supor sem perda de generalidade que $\mathrm{Cor}(\mathrm{Fulano})$ é verdadeiro e adicionar isso na nossa base de conhecimento (poderíamos supor também $\mathrm{Pal}(\mathrm{Fulano})$ e a demonstração seria completamente análoga).
+
+Precisamos supor também que existe pelo menos um objeto $\mathrm{Fulano}$ tal que $\mathrm{Pal}(\mathrm{Beltrano})$ é verdadeiro. Essas suposições são essenciais para realizar as substituições do Modus Ponens.
+
+Agora, partimos para a demonstração. Temos a seguinte sequência de inferências:
+\begin{enumerate}[label=(\alph*)]
+    \item $\neg\mathrm{Detesta}(\mathrm{Fulano}, \mathrm{Beltrano}))$ \textcolor{red}{MP generalizado com a premissa \textbf{P3}}
+    \item $\mathrm{Briga}(\mathrm{Fulano}, \mathrm{Beltrano})$ \textcolor{red}{MP generalizado com a premissa \textbf{P4}}
+    \item $\mathrm{Machucado}(\mathrm{Fulano}) \land \mathrm{Machucado}(\mathrm{Beltrano})$ \textcolor{red}{MP generalizado com a premissa \textbf{P5}}
+\end{enumerate}
+
+Concluímos que nosso objeto qualquer $\mathrm{Fulano}$ sai machucado do estádio.
+
+\subsection*{Item (e)}
+
+Baseado no que vimos em aula, acredito que seria sim possível implementar essa base de conhecimento na linguagem Prolog (não vejo nenhum motivo do porque não seria).
+
+\end{document}
