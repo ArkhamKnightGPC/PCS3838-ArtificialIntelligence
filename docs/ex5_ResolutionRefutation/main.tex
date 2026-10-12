@@ -1,4 +1,4 @@
-\documentclass[a4paper, 10pt]{article}
+\documentclass[a4paper, fleqn, 10pt]{article}
 
 \usepackage[a4paper, fancysections, notitlepage]{pdfEPUSP}
 \usepackage[portuguese]{babel}
@@ -31,7 +31,7 @@ Considere o seguinte conteúdo de uma base de conhecimento:
 \end{enumerate}
 Pede-se:
 \begin{enumerate}[label=\alph*]
-    \item Represente esta base em lógica de predicados; indique claramente quais são os predicados, funções, variáveis, etc...
+    \item Represente esta base em lógica de predicados.
     \item Usando refutação por resolução, tente demonstrar que a sentença abaixo é consequência lógica da base:
     \begin{itemize}
         \item Todo engenheiro que trabalha na Petrobrás será reconhecido nacionalmente por seu trabalho nos próximos 10 anos e será presidente do STF.
@@ -43,88 +43,82 @@ Pede-se:
 \end{enumerate}
 \end{tcolorbox}
 
-\subsection*{Item (a): Representação em Lógica de Predicados}
+\section*{Item (a)}
 
 Começando definindo os diferentes predicados identificados no enunciado do exercício:
 
 \begin{itemize}
-    \item $E(x)$: $x$ é engenheiro
-    \item $P(x)$: $x$ trabalha na Petrobrás
-    \item $Est(x)$: $x$ terá estabilidade no emprego nos próximos 5 anos
-    \item $R(x)$: $x$ será reconhecido nacionalmente por seu trabalho nos próximos 10 anos
-    \item $S(x)$: $x$ será presidente do STF
+    \item $\mathrm{Petrobras}(x)$: indica que o objeto $x$ é um engenheiro que trabalha na Petrobrás;
+    \item $\mathrm{Estabilidade}(x)$: indica que o objeto $x$ terá estabilidade no emprego nos próximos 5 anos;
+    \item $\mathrm{Reconhecimento}(x)$: indica que o objeto $x$ será reconhecido nacionalmente por seu trabalho nos próximos 10 anos;
+    \item $\mathrm{Presidente}(x)$: indica que o objeto $x$ será presidente do STF.
 \end{itemize}
 
-Com isso podemos formalizar as duas sentenças na base de conhecimento:
+Com isso podemos formalizar as duas premissas na base de conhecimento:
 
 \begin{itemize}
-    \item \textbf{Sentença 1:} ``Todo engenheiro que trabalha na Petrobrás terá estabilidade no emprego nos próximos 5 anos e será reconhecido nacionalmente por seu trabalho nos próximos 10 anos.''
-    \[
-    \forall x \, ((E(x) \land P(x)) \to (Est(x) \land R(x)))
-    \]
+    \item Todo engenheiro que trabalha na Petrobrás terá estabilidade no emprego nos próximos 5 anos e será reconhecido nacionalmente por seu trabalho nos próximos 10 anos.
+    $$ \mathbf{(A)} \, \forall x \, \mathrm{Petrobras}(x) \implies \mathrm{Estabilidade}(x) \land \mathrm{Reconhecimento(x)} $$
 
-    \item \textbf{Sentença 2:} ``Existe um engenheiro que trabalha na Petrobrás e será presidente do STF.''
-    \[
-    \exists x \, (E(x) \land P(x) \land S(x))
-    \]
+    \item Existe um engenheiro que trabalha na Petrobrás e será presidente do STF.
+    $$ \mathbf{(B)} \, \exists x \, \mathrm{Petrobras}(x) \land \mathrm{Presidente}(x) $$
 \end{itemize}
 
-\subsection*{Item (b): Demonstração por Refutação}
+\subsection*{Escrita na forma clausal}
 
-Antes de tentar demonstrar a sentença, é importante transformar as sentenças na nossa base de conhecimento para a forma clausal como fizemos em aula.
+Para preparar nossa base de conhecimento para as demonstrações dos itens seguintes, vamos escrever as duas premissas na forma clausal.
 
-Para a sentença 1, começamos eliminando a implicação
-$$ \neg (E(x) \land P(x)) \lor (Est(x) \land R(x)) $$
-e aplicando as leis de De Morgan para distribuir a negação
-$$ (\neg E(x) \lor \neg P(x)) \lor (Est(x) \land R(x)) $$
-podemos transformar isso em duas sentenças apenas com disjunções
-\begin{itemize}
-    \item $\neg E(x) \lor \neg P(x) \lor Est(x)$
-    \item $\neg E(x) \lor \neg P(x) \lor R(x)$
-\end{itemize}
+Primeiramente, vamos aplicar a equivalência \textcolor{red}{$\bigl(\alpha \implies \beta\bigr) \equiv \bigl(\neg\alpha \lor \beta\bigr)$} na premissa $\mathbf{(A)}$ e remover os quantificadores $\forall$ e $\exists$.
 
+\begin{align*}
+\mathbf{(A)} & \neg\mathrm{Petrobras}(x) \lor \bigl( \mathrm{Estabilidade}(x) \land \mathrm{Reconhecimento}(x) \bigr) \\
+\mathbf{(B)} & \mathrm{Petrobras}(C_1) \land \mathrm{Presidente}(C_1)
+\end{align*}
 
-\paragraph{Conversão da Sentença 2:}
-\begin{enumerate}
-    \item Skolemização (substituindo $x$ por uma constante de Skolem $c$):
-    \[
-    E(c) \land P(c) \land S(c)
-    \]
-    \item Obtenção das cláusulas:
-    \begin{itemize}
-        \item \textbf{Cláusula 3 ($C_3$):} $E(c)$
-        \item \textbf{Cláusula 4 ($C_4$):} $P(c)$
-        \item \textbf{Cláusula 5 ($C_5$):} $S(c)$
-    \end{itemize}
-\end{enumerate}
+onde $C_1$ é uma constante de Skolem. Podemos fazer mais uma simplificação aplicando a equivalência \textcolor{red}{$\bigl(\alpha \lor (\beta \land \gamma)\bigr) \equiv \bigl((\alpha \lor \beta) \land (\alpha \lor \gamma)\bigr)$} na premissa $\mathbf{(A)}$. Em seguida, quebramos as conjunções em premissas separadas.
 
-Agora, podemos formalizar a sentença que queremos provar "Todo engenheiro que trabalha na Petrobrás será reconhecido nacionalmente por seu trabalho nos próximos 10 anos e será presidente do STF."
-
-Com os predicados que definimos, temos:
-\[
-\forall x \, ((E(x) \land P(x)) \to (R(x) \land S(x)))
-\]
-
-Para fazer uma prova por refutação, queremos derivar uma sentença falsa partindo da negação dessa sentença que queremos provar. Logo, começamos negando a sentença:
-\[
-\neg \forall x \, ((E(x) \land P(x)) \to (R(x) \land S(x)))
-\]
-\[
-\equiv \exists x \, \neg (\neg (E(x) \land P(x)) \lor (R(x) \land S(x)))
-\]
-\[
-\equiv \exists x \, (E(x) \land P(x) \land \neg (R(x) \land S(x)))
-\]
-\[
-\equiv \exists x \, (E(x) \land P(x) \land (\neg R(x) \lor \neg S(x)))
-\]
+\begin{align*}
+\mathbf{(A.1)} & \neg\mathrm{Petrobras}(x) \lor \mathrm{Estabilidade}(x) \\
+\mathbf{(A.2)} & \neg\mathrm{Petrobras}(x) \lor \mathrm{Reconhecimento}(x) \\
+\mathbf{(B.1)} & \mathrm{Petrobras}(C_1) \\
+\mathbf{(B.2)} & \mathrm{Presidente}(C_1)
+\end{align*}
 
 
-\subsection*{Item (c): Demonstração por Refutação}
+\section*{Item (b): Demonstração por Refutação}
+
+Primeiramente, vamos escrever a sentença $\mathbf{(C)}$ que queremos provar (\textit{Todo engenheiro que trabalha na Petrobrás será reconhecido nacionalmente por seu trabalho nos próximos 10 anos e será presidente do STF}) na lógica de predicados
+$$ \mathbf{(C)} \, \forall x \, \mathrm{Petrobras}(x) \implies \mathrm{Reconhecimento}(x) \land \mathrm{Presidente}(x) $$
+agora escrevemos sua negação
+$$ \mathbf{(\neg C)} \, \exists x \, \mathrm{Petrobras}(x) \land (\neg\mathrm{Reconhecimento}(x) \lor \neg\mathrm{Presidente}(x)) $$
+e enfim, na forma clausal,
+$$ \mathbf{(\neg C)} \, \mathrm{Petrobras}(C_2) \land (\neg\mathrm{Reconhecimento}(C_2) \lor \neg\mathrm{Presidente}(C_2)) $$
+onde $C_2$ é uma constante de Skolem.
+
+Para fazer a prova usando refutação por resolução vamos acrescentar a sentença negada $(\neg\mathbf{C})$ na base de conhecimento na forma clausal.
+
+\begin{align*}
+\mathbf{(A.1)} & \neg\mathrm{Petrobras}(x) \lor \mathrm{Estabilidade}(x) \\
+\mathbf{(A.2)} & \neg\mathrm{Petrobras}(x) \lor \mathrm{Reconhecimento}(x) \\
+\mathbf{(B.1)} & \mathrm{Petrobras}(C_1) \\
+\mathbf{(B.2)} & \mathrm{Presidente}(C_1) \\
+\mathbf{(\neg C.1)} & \mathrm{Petrobras}(C_2) \\
+\mathbf{(\neg C.2)} & \neg\mathrm{Reconhecimento}(C_2) \lor \neg\mathrm{Presidente}(C_2) \\
+\end{align*}
+
+Observamos que é possível realizar algumas inferências nessa base utilizando resolução, mas não chegamos na cláusula vazia.
+
+\begin{align*}
+\mathbf{(D)} & \mathrm{Estabilidade}(C_2) \text{\quad \textcolor{red}{resolução de $\mathbf{A.1}$ e $\mathbf{\neg C.1}$ com a substituição $\{x \backslash C_2 \}$}} \\
+\mathbf{(E)} & \mathrm{Reconhecimento}(C_2) \text{\quad \textcolor{red}{resolução de $\mathbf{A.2}$ e $\mathbf{\neg C.1}$ com a substituição $\{x \backslash C_2 \}$}} \\
+\mathbf{(F)} & \neg\mathrm{Presidente}(C_2) \text{\quad \textcolor{red}{resolução de $\mathbf{(E)}$ e $\mathbf{(\neg C.2)}$}}
+\end{align*}
+
+Como a resolução por refutação é um método dedutivo correto e completo para lógica de predicados, a impossibilidade de derivar a cláusula vazia demonstra que o conjunto de cláusulas $\{\mathrm{KB} \cup \{\neg C\}\}$ é satisfazível. Portanto,a sentença $C$ não é uma consequência lógica da base de conhecimento
+$$ \mathrm{KB} \not\models C $$
+
+\section*{Item (c): Demonstração por Refutação}
 
 
-\begin{tcolorbox}[colback=white, colframe=red]
-Eu vi esse exercício brotar no moodle na manhã da sexta-feira (dia 9 de outubro), um pouco antes da aula... sinto muito por não conseguir entregar uma solução completa, mas espero sinceramente que como a aula desse exercício foi dada na segunda-feira teremos uma extensão nesse prazo, especialmente porque a atividade não estava visível para nós no Moodle.
-\end{tcolorbox}
 
 \end{document}
