@@ -1,0 +1,115 @@
+\documentclass[a4paper, fleqn, 10pt]{article}
+
+\usepackage[a4paper, fancysections, notitlepage]{pdfEPUSP}
+\usepackage[portuguese]{babel}
+\usepackage[hidelinks]{hyperref}
+\usepackage[alf]{abntex2cite}
+\usepackage{enumitem}
+
+\usepackage{tcolorbox}
+\usepackage[hypcap=false]{caption}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[ruled,vlined]{algorithm2e}
+
+\author{Gabriel Pereira de Carvalho \\ NUSP: 11257668}
+\date{\today}
+\title{Monkey and Banana Problem \\ \large PCS3838: Inteligência Artificial}
+
+\begin{document}
+
+\maketitle
+
+\begin{tcolorbox}[colback=white, colframe=black]
+\textbf{ENUNCIADO DA ATIVIDADE} \\
+Suponha que existam 3 salas contíguas, A, B e C, sendo que existe uma porta entre A e B e outra entre B e C.
+
+Neste ambiente, existe um macaco e algumas bananas penduradas no teto (fora do alcance do macaco). Entretanto, há uma caixa disponível que permitirá que o macaco alcance as bananas caso ele suba na caixa. Inicialmente, o macaco está na sala A, as bananas na sala B e a caixa na sala C, e todas as portas estão fechadas. As ações disponíveis para o macaco incluem:
+
+\begin{itemize}
+    \item IR de uma sala para outra contígua;
+    \item ABRIR e FECHAR uma porta;
+    \item EMPURRAR um objeto de uma sala para outra contígua;
+    \item SUBIR em um objeto;
+    \item e AGARRAR um objeto
+\end{itemize}
+
+Agarrar resulta em segurar o objeto se o macaco e o objeto estiverem no mesmo lugar e na mesma altura. O macaco quer segurar as bananas.
+
+Forneça uma representação em STRIPS para este problema.
+\end{tcolorbox}
+
+Primeiramente, vamos definir os predicados usados para a descrição do problema:
+\begin{itemize}
+    \item $\mathrm{Pos}(x, S)$ indica que o objeto $x$ está na sala $S$;
+    \item $\mathrm{Macaco}(x)$ indica que o objeto $x$ é um macaco;
+    \item $\mathrm{Banana}(x)$ indica que o objeto $x$ é uma Banana;
+    \item $\mathrm{Caixa}(x)$ indica que o objeto $x$ é uma caixa;
+    \item $\mathrm{EmCima}(m, c)$ indica que o macaco $m$ está em cima da caixa $c$;
+    \item $\mathrm{Agarrou}(m, b)$ indica que o macaco $m$ agarrou a banana $b$;
+    \item $\mathrm{Porta}(p, \{S_1, S_2\})$ indica que o objeto $p$ é uma porta entre as salas $S_1$ e $S_2$, utilizamos o conjunto $\{S_1, S_2\}$ como atributo do predicado para indicar que a ordem das salas aqui não importa;
+    \item $\mathrm{Fechada}(x)$ indica que a porta $x$ está fechada;
+\end{itemize}
+
+\newpage
+
+Seguindo a estrutura mostrada no livro-texto, a descrição STRIPS do problema tem três partes:
+\begin{itemize}
+    \item estado inicial $\mathbf{INIT}$;
+    \item uma lista de ações $\mathbf{ACTION}$, onde cada ação é definida por pré-condições que definem em quais estados ela está disponível e efeitos que definem o resultado da ação;
+    \item e um teste $\mathbf{GOAL}$ que permite verificar quando um estado objetivo foi atingido.
+\end{itemize}
+
+
+
+\begin{align*}
+    \mathbf{INIT}\bigl(&\mathrm{Pos}(m, A) \land \mathrm{Pos}(b, B) \land \mathrm{Pos}(c, C) \\
+    \land &\mathrm{Macaco}(m) \land \mathrm{Banana}(b) \land \mathrm{Caixa}(c) \\
+    \land &\mathrm{Porta}(p_{AB}, \{A, B\}) \land \mathrm{Fechada}(p_{AB}) \\
+    \land &\mathrm{Porta}(p_{BC}, \{B, C\}) \land \mathrm{Fechada}(p_{BC}) \bigr)
+\end{align*}
+
+\begin{align*}
+    \mathbf{ACTION} \bigl( & \mathrm{IR}(m, p, S_1, S_2) \\
+        & \mathrm{PRECOND}: \mathrm{Pos}(m, S_1) \land \mathrm{Macaco}(m) \land \mathrm{Porta}(p, \{S_1, S_2\}) \land \neg\mathrm{Fechada}(p) \\
+        & \mathrm{EFFECT}: \neg\mathrm{Pos}(m, S_1) \land \mathrm{Pos}(m, S_2) \bigr)
+\end{align*}
+
+\begin{align*}
+    \mathbf{ACTION} \bigl( & \mathrm{ABRIR}(m, p, S_1, S_2) \\
+        & \mathrm{PRECOND}: \mathrm{Pos}(m, S_1) \land \mathrm{Macaco}(m) \land \mathrm{Porta}(p, \{S_1, S_2\}) \land \mathrm{Fechada}(p) \\
+        & \mathrm{EFFECT}: \neg\mathrm{Fechada}(p) \bigr)
+\end{align*}
+
+\begin{align*}
+    \mathbf{ACTION} \bigl( & \mathrm{FECHAR}(m, p, S_1, S_2) \\
+        &\mathrm{PRECOND}: \mathrm{Pos}(m, S_1) \land \mathrm{Macaco}(m) \land \mathrm{Porta}(p, \{S_1, S_2\}) \land \neg\mathrm{Fechada}(p) \\
+        &\mathrm{EFFECT}: \mathrm{Fechada}(p) \bigr)
+\end{align*}
+
+\begin{align*}
+    \mathbf{ACTION} \bigl( & \mathrm{EMPURRAR}(m, c, p, S_1, S_2) \\
+        &\mathrm{PRECOND}:\mathrm{Pos}(m, S_1) \land \mathrm{Pos}(c, S_2) \land \mathrm{Macaco}(m) \land \mathrm{Caixa}(c) \land \mathrm{Porta}(p, \{S_1, S_2\}) \land \neg\mathrm{Fechada}(p) \\
+        &\mathrm{EFFECT}: \neg\mathrm{Pos}(c, S_1) \land \mathrm{Pos}(c, S_2)\bigr)
+\end{align*}
+
+\begin{align*}
+    \mathbf{ACTION} \bigl( & \mathrm{SUBIR}(m, c, S) \\
+        &\mathrm{PRECOND}: \mathrm{Pos}(m, S) \land \mathrm{Pos}(c, S) \land \mathrm{Macaco}(m) \land \mathrm{Caixa}(c) \\
+        &\mathrm{EFFECT}: \mathrm{EmCima}(m, c) \land \mathrm{Pos}(c, y)\bigr)
+\end{align*}
+
+\begin{align*}
+    \mathbf{ACTION} \bigl( & \mathrm{AGARRAR}(m, b, c, S) \\
+        &\mathrm{PRECOND}: \mathrm{Pos}(m, S) \land \mathrm{Pos}(b, S) \land \mathrm{Pos}(c, S) \land \mathrm{Macaco}(m) \land \mathrm{Banana}(b) \land \mathrm{Caixa}(c) \land \mathrm{EmCima}(m, c) \\
+        &\mathrm{EFFECT}: \mathrm{Agarrou}(m, b) \bigr)
+\end{align*}
+
+\begin{align*}
+    \mathbf{GOAL}\bigl(&\mathrm{Agarrou}(m, b) \land \mathrm{Macaco}(m) \land \mathrm{Banana}(b) \bigr)
+\end{align*}
+
+
+\end{document}
