@@ -88,11 +88,17 @@ onde $C_1$ é uma constante de Skolem. Podemos fazer mais uma simplificação ap
 \section*{Item (b): Demonstração por Refutação}
 
 Primeiramente, vamos escrever a sentença $\mathbf{(C)}$ que queremos provar (\textit{Todo engenheiro que trabalha na Petrobrás será reconhecido nacionalmente por seu trabalho nos próximos 10 anos e será presidente do STF}) na lógica de predicados
+
 $$ \mathbf{(C)} \, \forall x \, \mathrm{Petrobras}(x) \implies \mathrm{Reconhecimento}(x) \land \mathrm{Presidente}(x) $$
+
 agora escrevemos sua negação
+
 $$ \mathbf{(\neg C)} \, \exists x \, \mathrm{Petrobras}(x) \land (\neg\mathrm{Reconhecimento}(x) \lor \neg\mathrm{Presidente}(x)) $$
+
 e enfim, na forma clausal,
+
 $$ \mathbf{(\neg C)} \, \mathrm{Petrobras}(C_2) \land (\neg\mathrm{Reconhecimento}(C_2) \lor \neg\mathrm{Presidente}(C_2)) $$
+
 onde $C_2$ é uma constante de Skolem.
 
 Para fazer a prova usando refutação por resolução vamos acrescentar a sentença negada $(\neg\mathbf{C})$ na base de conhecimento na forma clausal.
@@ -117,8 +123,43 @@ Observamos que é possível realizar algumas inferências nessa base utilizando 
 Como a resolução por refutação é um método dedutivo correto e completo para lógica de predicados, a impossibilidade de derivar a cláusula vazia demonstra que o conjunto de cláusulas $\{\mathrm{KB} \cup \{\neg C\}\}$ é satisfazível. Portanto,a sentença $C$ não é uma consequência lógica da base de conhecimento
 $$ \mathrm{KB} \not\models C $$
 
-\section*{Item (c): Demonstração por Refutação}
+\section*{Item (c)}
 
+Seguindo o mesmo procedimento, vamos escrever a sentença $\mathbf{(C^\prime)}$ que queremos provar (\textit{Algum engenheiro que trabalha na Petrobrás será reconhecido nacionalmente por seu trabalho nos próximos 10 anos e será presidente do STF}) na lógica de predicados
 
+$$ \mathbf{(C^\prime)} \, \exists x \, \mathrm{Petrobras}(x) \implies \mathrm{Reconhecimento}(x) \land \mathrm{Presidente}(x) $$
+
+agora escrevemos sua negação
+
+$$ \mathbf{(\neg C^\prime)} \, \forall x \, \mathrm{Petrobras}(x) \land (\neg\mathrm{Reconhecimento}(x) \lor \neg\mathrm{Presidente}(x)) $$
+
+e enfim, na forma clausal,
+
+\begin{align*}
+\mathbf{(\neg C^\prime.1)} & \mathrm{Petrobras}(x) \\
+\mathbf{(\neg C^\prime.2)} & \neg\mathrm{Reconhecimento}(x) \lor \neg\mathrm{Presidente}(x)
+\end{align*}
+
+Para fazer a prova usando refutação por resolução vamos acrescentar essas sentenças na base de conhecimento na forma clausal.
+
+\begin{align*}
+\mathbf{(A.1)} & \neg\mathrm{Petrobras}(x) \lor \mathrm{Estabilidade}(x) \\
+\mathbf{(A.2)} & \neg\mathrm{Petrobras}(x) \lor \mathrm{Reconhecimento}(x) \\
+\mathbf{(B.1)} & \mathrm{Petrobras}(C_1) \\
+\mathbf{(B.2)} & \mathrm{Presidente}(C_1) \\
+\mathbf{(\neg C^\prime.1)} & \mathrm{Petrobras}(x) \\
+\mathbf{(\neg C^\prime.2)} & \neg\mathrm{Reconhecimento}(x) \lor \neg\mathrm{Presidente}(x)
+\end{align*}
+
+Realizamos a seguinte sequência de inferências (por resolução) para atingir a claúsula vazia.
+
+\begin{align*}
+\mathbf{(D^\prime)} & \mathrm{Reconhecimento}(x) \text{\quad \textcolor{red}{resolução de $\mathbf{A.2}$ e $\mathbf{\neg C^\prime.1}$}} \\
+\mathbf{(E^\prime)} & \neg\mathrm{Presidente}(x) \text{\quad \textcolor{red}{resolução de $\mathbf{(D^\prime)}$ e $\mathbf{(\neg C^\prime.2)}$}} \\
+\mathbf{(F^\prime)} & \varnothing \text{\quad \textcolor{red}{resolução de $\mathbf{(E^\prime)}$ e $\mathbf{(\neg B.2)}$ com a substituição $\{x \backslash C_1\}$}}
+\end{align*}
+
+Como inferimos a claúsula vazia, concluímos que o conjunto de claúsulas $\{\mathrm{KB} \cup \{\neg C^\prime \}\}$ não é satisfazível. Logo, $C^\prime$ é uma consequência lógica da base de conhecimento $\mathrm{KB}$ fornecida
+$$ \mathrm{KB} \models C^\prime $$
 
 \end{document}
