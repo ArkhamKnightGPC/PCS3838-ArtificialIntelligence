@@ -50,91 +50,146 @@ Pede-se:
 Começando definindo os diferentes predicados identificados no enunciado do exercício:
 
 \begin{itemize}
-    \item $\mathrm{Cor}(x)$: $x$ é torcedor do Corinthians;
-    \item $\mathrm{Pal}(x)$: $x$ é torcedor do Palmeiras;
-    \item $\mathrm{Sp}(x)$: $x$ é torcedor do São Paulo;
-    \item $\mathrm{San}(x)$: $x$ é torcedor do Santos;
-    \item $\mathrm{Por}(x)$: $x$ é torcedor da Portuguesa;
-    \item $\mathrm{Aprecia}(x,y)$: $x$ aprecia $y$;
-    \item $\mathrm{Detesta}(x,y)$: $x$ detesta $y$;
-    \item $\mathrm{Briga}(x,y)$: $x$ briga com $y$ no estádio.
-    \item $\mathrm{Machucado}(x)$: $x$ sai machucado do estádio.
+    \item $\mathrm{Cor}(x)$: indica que torcedor $x$ é torcedor do Corinthians;
+    \item $\mathrm{Pal}(x)$: indica que torcedor $x$ é torcedor do Palmeiras;
+    \item $\mathrm{Sp}(x)$: indica que torcedor $x$ é torcedor do São Paulo;
+    \item $\mathrm{San}(x)$: indica que torcedor $x$ é torcedor do Santos;
+    \item $\mathrm{Por}(x)$: indica que torcedor $x$ é torcedor da Portuguesa;
+    \item $\mathrm{Aprecia}(x, y)$: indica que torcedor $x$ aprecia o torcedor $y$;
+    \item $\mathrm{Detesta}(x, y)$: indica que torcedor $x$ detesta o torcedor $y$;
+    \item $\mathrm{Briga}(x, y)$: indica que torcedor $x$ briga com o torcedor $y$ no estádio.
+    \item $\mathrm{Machucado}(x)$: indica que o torcedor $x$ sai machucado do estádio.
 \end{itemize}
 
 Com isso podemos formalizar as cinco premissas na base de conhecimento:
 
+\begin{tcolorbox}[colback=blue!5!white, colframe=black]
 \begin{itemize}
-    \item \textbf{Premissa P1} $\forall x \, (\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x))$
-    \item \textbf{Premissa P2} $\exists x \, \forall y \, (\mathrm{Por}(x) \land \mathrm{San}(y) \implies \mathrm{Aprecia}(y, x))$
-    \item \textbf{Premissa P3} $\forall x \, \forall y \, (\mathrm{Pal}(x) \land \mathrm{Cor}(y) \implies \mathrm{Detesta}(x, y))$
-    \item \textbf{Premissa P4} $\forall x \, \forall y \, (\mathrm{Detesta}(x,y) \implies \mathrm{Briga}(x,y))$
-    \item \textbf{Premissa P5} $\forall x \, \forall y \, (\mathrm{Briga}(x, y) \implies \mathrm{Machucado}(x) \land \mathrm{Machucado}(y))$
+
+    \item \textbf{Premissa A} $\forall x \, (\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x))$
+
+    \item \textbf{Premissa B} $\exists x \, \forall y \, (\mathrm{Por}(x) \land \mathrm{San}(y) \implies \mathrm{Aprecia}(y, x))$
+
+    \item \textbf{Premissa C} $\forall x \, \forall y \, (\mathrm{Pal}(x) \land \mathrm{Cor}(y) \implies \mathrm{Detesta}(x, y))$
+
+    \item \textbf{Premissa D} $\forall x \, \forall y \, (\mathrm{Detesta}(x,y) \implies \mathrm{Briga}(x,y))$
+
+    \item \textbf{Premissa E} $\forall x \, \forall y \, (\mathrm{Briga}(x, y) \implies \mathrm{Machucado}(x) \land \mathrm{Machucado}(y))$
+
 \end{itemize}
+\end{tcolorbox}
 
 \subsection*{Item (b)}
 
 Para transformar as premissas para forma clausal devemos substituir as implicações $\alpha \implies \beta$ por $\neg\alpha \lor \beta$. Para distribuir as negações em $\alpha$, precisamos usar De Morgan (inverter \texttt{ANDs} e \texttt{ORs}). Obtemos:
 
 \begin{itemize}
-    \item \textbf{Premissa P1} $\forall x \, (\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x))$
-    \item \textbf{Premissa P2} $\exists x \, \forall y \, (\neg\mathrm{Por}(x) \lor \neg\mathrm{San}(y) \lor \mathrm{Aprecia}(y, x))$
-    \item \textbf{Premissa P3} $\forall x \, \forall y \, (\neg\mathrm{Pal}(x) \lor \neg\mathrm{Cor}(y) \lor \mathrm{Detesta}(x, y))$
-    \item \textbf{Premissa P4} $\forall x \, \forall y \, (\neg\mathrm{Detesta}(x,y) \lor \mathrm{Briga}(x,y))$
-    \item \textbf{Premissa P5} $\forall x \, \forall y \, (\neg\mathrm{Briga}(x, y) \lor (\mathrm{Machucado}(x) \land \mathrm{Machucado}(y)))$
+    \item \textbf{Premissa A} $\forall x \, (\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x))$
+    \item \textbf{Premissa B} $\exists x \, \forall y \, (\neg\mathrm{Por}(x) \lor \neg\mathrm{San}(y) \lor \mathrm{Aprecia}(y, x))$
+    \item \textbf{Premissa C} $\forall x \, \forall y \, (\neg\mathrm{Pal}(x) \lor \neg\mathrm{Cor}(y) \lor \mathrm{Detesta}(x, y))$
+    \item \textbf{Premissa D} $\forall x \, \forall y \, (\neg\mathrm{Detesta}(x,y) \lor \mathrm{Briga}(x,y))$
+    \item \textbf{Premissa E} $\forall x \, \forall y \, (\neg\mathrm{Briga}(x, y) \lor (\mathrm{Machucado}(x) \land \mathrm{Machucado}(y)))$
 \end{itemize}
 
-Nessa última premissa \textbf{P5}, podemos ainda distribuir a disjunção pelas conjunções
-$$\forall x \, \forall y \, ((\neg\mathrm{Briga}(x, y) \lor \mathrm{Machucado}(x)) \land (\neg\mathrm{Briga}(x, y) \lor \mathrm{Machucado}(y)))$$
+Nessa última premissa \textbf{E}, podemos ainda distribuir a disjunção pelas conjunções
+
+\begin{itemize}
+    \item \textbf{Premissa E.1} $\forall x \, \forall y \, (\neg\mathrm{Briga}(x, y) \lor \mathrm{Machucado}(x))$
+
+    \item \textbf{Premissa E.2} $\forall x \, \forall y \, (\neg\mathrm{Briga}(x, y) \lor \mathrm{Machucado}(y))$
+\end{itemize}
+
+Agora vamos remover os quantificadores, introduzindo a constante de Skolem $C_1$ na premissa \textbf{B}:
+
+\begin{tcolorbox}[colback=blue!5!white, colframe=black]
+\begin{itemize}
+
+    \item \textbf{Premissa A} $\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x)$
+
+    \item \textbf{Premissa B} $\neg\mathrm{Por}(C_1) \lor \neg\mathrm{San}(y) \lor \mathrm{Aprecia}(y, C_1)$
+
+    \item \textbf{Premissa C} $\neg\mathrm{Pal}(x) \lor \neg\mathrm{Cor}(y) \lor \mathrm{Detesta}(x, y)$
+
+    \item \textbf{Premissa D} $\neg\mathrm{Detesta}(x,y) \lor \mathrm{Briga}(x,y)$
+
+    \item \textbf{Premissa E.1} $\neg\mathrm{Briga}(x, y) \lor \mathrm{Machucado}(x)$
+
+    \item \textbf{Premissa E.2} $\neg\mathrm{Briga}(x, y) \lor \mathrm{Machucado}(y)$
+
+\end{itemize}
+\end{tcolorbox}
 
 \subsection*{Item (c)}
 
 Primeiro, vamos escrever a sentença que queremos provar ("Qualquer corinthiano ou palmeirense sai machucado do estádio") com os predicados que definimos no item (a). Temos
-$$ \mathrm{Cor}(x) \lor \mathrm{Pal}(x) \implies \mathrm{Machucado}(x) $$
+$$ \textbf{Premissa  F } \mathrm{Cor}(x) \lor \mathrm{Pal}(x) \implies \mathrm{Machucado}(x) $$
 que na forma clausal é
-$$ (\neg\mathrm{Cor}(x) \land \neg\mathrm{Pal}(x)) \lor \mathrm{Machucado}(x) $$
-Para provar usando refutaçao por resolução, vamos adicionar a negação dessa sentença na nossa base de conhecimento e então usar a regra de inferência de resolução para deduzir a cláusula falsa. A negação é
+$$ \textbf{Premissa  F } (\neg\mathrm{Cor}(x) \land \neg\mathrm{Pal}(x)) \lor \mathrm{Machucado}(x)$$
+escrevemos a negação
+$$ \textbf{Premissa  $\overline{\mathbf{F}}$ } (\mathrm{Cor}(x) \lor \mathrm{Pal}(x)) \land \neg\mathrm{Machucado}(x)$$
+que pode ser quebrada em duas sentenças
 \begin{itemize}
-    \item \textbf{Premissa P6} $(\mathrm{Cor}(x) \lor \mathrm{Pal}(x)) \land \neg\mathrm{Machucado}(x)$
+    \item \textbf{Premissa $\overline{\mathbf{F.1}}$} $\mathrm{Cor}(x) \lor \mathrm{Pal}(x)$
+
+    \item \textbf{Premissa $\overline{\mathbf{F.2}}$} $\neg\mathrm{Machucado}(x)$
 \end{itemize}
-Agora, partimos para a demonstração. Temos a seguinte sequência de inferências:
-\begin{enumerate}[label=(\alph*)]
-    \item $\forall x \, \forall y \, ((\mathrm{Cor}(x) \lor \mathrm{Pal}(x)) \land \neg\mathrm{Briga}(x,y))$ \textcolor{red}{Resolução das premissas \textbf{P5} e \textbf{P6} porque temos $\mathrm{Machucado}(x)$ e $\neg\mathrm{Machucado}(x)$}
-    \item $\forall x \, \forall y \, ((\mathrm{Cor}(x) \lor \mathrm{Pal}(x)) \land \neg\mathrm{Detesta}(x,y))$ \textcolor{red}{Resolução das premissas \textbf{(a)} e \textbf{P4} porque temos $\mathrm{Briga}(x,y)$ e $\neg\mathrm{Briga}(x,y)$}
-    \item $\forall x \, \forall y \, ((\mathrm{Cor}(x) \lor \mathrm{Pal}(x)) \land (\neg\mathrm{Pal}(x) \lor \neg\mathrm{Cor}(y)))$ \textcolor{red}{Resolução das premissas \textbf{(b)} e \textbf{P3} porque temos $\mathrm{Detesta}(x,y)$ e $\neg\mathrm{Detesta}(x,y)$}
-    \item $\forall x \, \forall y \, \mathrm{Pal}(x) \land \neg\mathrm{Pal}(x)$ \textcolor{red}{distribuindo a conjunção em (c)}
-\end{enumerate}
-Chegamos na sentença falsa! Logo, podemos concluir que a negação da sentença que adicionamos na base de conhecimento era falsa. Então a sentença original ("Qualquer corinthiano ou palmeirense sai machucado do estádio") é verdadeira.
+
+Para provar usando refutaçao por resolução, vamos essas duas sentenças na nossa base de conhecimento e então usar a regra de inferência de resolução para deduzir a cláusula vazia.
+
+Temos a seguinte sequência de inferências:
+
+\begin{tcolorbox}[colback=blue!5!white, colframe=black]
+\begin{itemize}
+    \item \textbf{Premissa G} $\neg\mathrm{Briga}(x,y)$ \textcolor{red}{resolução de $\overline{\mathbf{F.2}}$ e $\mathbf{E.1}$}
+    \item \textbf{Premissa H} $\neg\mathrm{Detesta}(x,y)$ \textcolor{red}{resolução de $\mathbf{G}$ e $\mathbf{D}$}
+    \item \textbf{Premissa I} $\neg\mathrm{Pal}(x) \lor \neg\mathrm{Cor}(x)$ \textcolor{red}{resolução de $\mathbf{H}$ e $\mathbf{C}$}
+    \item \textbf{Premissa I} $\emptyset$ \textcolor{red}{resolução de $\overline{\mathbf{F.1}}$ e $\mathbf{I}$}
+\end{itemize}
+\end{tcolorbox}
+
+Chegamos na claúsula vazia! Logo, podemos concluir que a negação da sentença que adicionamos na base de conhecimento era falsa. Então a sentença original ("Qualquer corinthiano ou palmeirense sai machucado do estádio") é verdadeira.
 
 \subsection*{Item (d)}
 
 Pelo que vimos em aula, no caso geral apenas o MP generalizado não é suficiente para provar uma sentença verdadeira qualquer a partir da base de conhecimento.
 
-Dito isso, tentando nessa caso específico eu acredito que é possível sim fazer a inferência ("Qualquer corinthiano ou palmeirense sai machucado do estádio").
+É necessário adicionar uma premissa à base de conhecimento para poder fazer essa fazer a inferência ("Qualquer corinthiano ou palmeirense sai machucado do estádio").
 
-Vamos partir das nossas premissas originais, antes da transformação para forma clausal:
+$$ \textbf{Premissa $\mathbf{F^\prime}$} \mathrm{Pal}(C_2) \land \mathrm{Cor}(C_3) $$
+
+Estamos supondo que existe pelo menos um torcedor corinthiano, representado pela constante de Skolem $C_2$, e pelo menos um torcedor Palmeirense, representado pela constante de Skolem $C_3$.
+
+Vamos partir das nossas premissas, antes da remoção das implicações na transformação para forma clausal:
+
 \begin{itemize}
-    \item \textbf{Premissa P1} $\forall x \, (\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x))$
-    \item \textbf{Premissa P2} $\exists x \, \forall y \, (\mathrm{Por}(x) \land \mathrm{San}(y) \implies \mathrm{Aprecia}(y, x))$
-    \item \textbf{Premissa P3} $\forall x \, \forall y \, (\mathrm{Pal}(x) \land \mathrm{Cor}(y) \implies \mathrm{Detesta}(x, y))$
-    \item \textbf{Premissa P4} $\forall x \, \forall y \, (\mathrm{Detesta}(x,y) \implies \mathrm{Briga}(x,y))$
-    \item \textbf{Premissa P5} $\forall x \, \forall y \, (\mathrm{Briga}(x, y) \implies \mathrm{Machucado}(x) \land \mathrm{Machucado}(y))$
+    \item \textbf{Premissa A} $\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x)$
+    \item \textbf{Premissa B} $\mathrm{Por}(C_1) \land \mathrm{San}(y) \implies \mathrm{Aprecia}(y, C_1)$
+    \item \textbf{Premissa C} $\mathrm{Pal}(x) \land \mathrm{Cor}(y) \implies \mathrm{Detesta}(x, y)$
+    \item \textbf{Premissa D} $\mathrm{Detesta}(x,y) \implies \mathrm{Briga}(x,y)$
+    \item \textbf{Premissa E} $\mathrm{Briga}(x, y) \implies \mathrm{Machucado}(x) \land \mathrm{Machucado}(y)$
+    \item \textbf{Premissa $\mathbf{F^\prime}$} $\mathrm{Pal}(C_2) \land \mathrm{Cor}(C_3)$
 \end{itemize}
 
-Seja $\mathrm{Fulano}$ um objeto qualquer, vamos supor sem perda de generalidade que $\mathrm{Cor}(\mathrm{Fulano})$ é verdadeiro e adicionar isso na nossa base de conhecimento (poderíamos supor também $\mathrm{Pal}(\mathrm{Fulano})$ e a demonstração seria completamente análoga).
+Temos a seguinte sequência de inferências:
 
-Precisamos supor também que existe pelo menos um objeto $\mathrm{Fulano}$ tal que $\mathrm{Pal}(\mathrm{Beltrano})$ é verdadeiro. Essas suposições são essenciais para realizar as substituições do Modus Ponens.
+\begin{tcolorbox}[colback=blue!5!white, colframe=black]
+\begin{itemize}
+    \item \textbf{Premissa $\mathbf{G^\prime}$} $\mathrm{Detesta}(C_2, C_3)$ \textcolor{red}{MP generalizado com premissas \textbf{C} e $\mathbf{F^\prime}$}
+    \item \textbf{Premissa $\mathbf{H^\prime}$} $\mathrm{Briga}(C_2, C_3)$ \textcolor{red}{MP generalizado com premissas \textbf{D} e $\mathbf{G^\prime}$}
+    \item \textbf{Premissa $\mathbf{I^\prime}$} $\mathrm{Machucado}(C_2) \land \mathrm{Machucado}(C_3)$ \textcolor{red}{MP generalizado de $\mathbf{E}$ e $\mathbf{H^\prime}$}
+\end{itemize}
+\end{tcolorbox}
 
-Agora, partimos para a demonstração. Temos a seguinte sequência de inferências:
-\begin{enumerate}[label=(\alph*)]
-    \item $\neg\mathrm{Detesta}(\mathrm{Fulano}, \mathrm{Beltrano}))$ \textcolor{red}{MP generalizado com a premissa \textbf{P3}}
-    \item $\mathrm{Briga}(\mathrm{Fulano}, \mathrm{Beltrano})$ \textcolor{red}{MP generalizado com a premissa \textbf{P4}}
-    \item $\mathrm{Machucado}(\mathrm{Fulano}) \land \mathrm{Machucado}(\mathrm{Beltrano})$ \textcolor{red}{MP generalizado com a premissa \textbf{P5}}
-\end{enumerate}
-
-Concluímos que nosso objeto qualquer $\mathrm{Fulano}$ sai machucado do estádio.
+Concluímos que os torcedores $C_2$ e $C_3$ quaisquer torcedores do Palmeiras e do Corinthians, respectivamente saem machucados do estádio.
 
 \subsection*{Item (e)}
 
-Baseado no que vimos em aula, acredito que seria sim possível implementar essa base de conhecimento na linguagem Prolog (não vejo nenhum motivo do porque não seria).
+Não seria possível implementar essa base de conhecimento diretamente na sua totalidade. O Prolog é baseado em cláusulas de Horn, que são cláusulas que possuem no máximo um literal positivo.
+
+Analisando a nossa base de conhecimento na forma clausal, identificamos que a premissa \textbf{A} viola essa restrição:
+
+\begin{itemize}
+    \item \textbf{Premissa A:} $\mathrm{Cor}(x) \lor \mathrm{Pal}(x) \lor \mathrm{Sp}(x) \lor \mathrm{San}(x) \lor \mathrm{Por}(x)$
+\end{itemize}
 
 \end{document}
