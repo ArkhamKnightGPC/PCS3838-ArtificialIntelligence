@@ -20,4 +20,5 @@ pip install -r requirements
 | **ex6** | theoretical | Resolution-Refutation Proofs II (First-Order Predicate Calculus) |
 | **ex7** | theoretical | Monkey and Banana Problem (Describing Automated Planning Problems with STRIPS) |
 | **ex8** | implementation | Linear Regression with Gradient Descent |
+| **ex9** | theoretical | Back-Propagation in Multilayer Perceptron Structure |
 | | | |

@@ -1,0 +1,985 @@
+\documentclass[a4paper, fleqn, 10pt]{article}
+
+\usepackage[a4paper, fancysections, notitlepage]{pdfEPUSP}
+\usepackage[portuguese]{babel}
+\usepackage[hidelinks]{hyperref}
+\usepackage[alf]{abntex2cite}
+\usepackage[hypcap=false]{caption}
+\usepackage[ruled,vlined]{algorithm2e}
+
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+
+\definecolor{truepos}{RGB}{220, 245, 220}
+\definecolor{falses}{RGB}{255, 225, 225}
+
+\author{Gabriel Pereira de Carvalho \\ NUSP: 11257668}
+\date{\today}
+\title{Treinando uma rede neural feed-forward multi-camada  \\ \large PCS3838: Inteligência Artificial}
+
+\begin{document}
+
+\maketitle
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=.6\textwidth]{imagens/network_structure.png}
+    \caption{Estrutura da rede neural a ser treinada no exercício}
+    \label{fig:network_structure}
+\end{figure}
+
+\begin{tcolorbox}[colback=red!5!white]
+Como indicado no enunciado, vamos usar a função de perda BCE.
+
+Sejam $\hat{y} = \mathbb{P}[y=1] \in \mathbb{R}$ a probabilidade calculada e $y \in \{0,1\} $ o valor binário real, temos
+
+\begin{align}
+\begin{cases}
+    \mathrm{Loss}_{\mathrm{BCE}}(y, \hat{y}) &= -\left( y \log(\hat{y}) + (1-y)\log(1-\hat{y}) \right) \\
+    \frac{\partial}{\partial \hat{y}}\mathrm{Loss}_{\mathrm{BCE}}(y, \hat{y}) &= - \frac{y}{\hat{y}} + \frac{1-y}{1-\hat{y}} = \frac{\hat{y} - y}{\hat{y}(1 - \hat{y})}
+\end{cases}
+\end{align}
+
+\end{tcolorbox}
+
+O desenvolvimento para a primeira iteração é um pouco mais extenso porque calculamos as fórmulas para as regras de atualização de cada parâmetro. Ao final de cada iteração, temos um quadro colorido em azul revisando os valores atualizados que foram calculados. Assim como vimos em aula, os valores atualizados são escritos apenas ao final da iteração de forma que todas as subtituições durante a etapa de back propagation leva em conta os valores dos parâmetros na iteração anterior.
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{(item a) Três iterações do SGD}
+
+\subsection{Primeira iteração do SGD}
+
+Considerando os casos da tabela verdade sequencialmente, na primeira iteração vamos utilizar como entrada
+$$
+x_1 = 0 \qquad x_2 = 0 \qquad x_3 = 0
+$$
+e começamos com todos os pesos e bias iguais a zero.
+
+\subsubsection{Forward Pass}
+
+Na parte linear da primeira camada oculta, temos
+\begin{align}
+    \begin{cases}
+        z_1^{(1)} &= w_{11}^{(1)}x_1 + w_{12}^{(1)}x_2 + w_{13}^{(1)}x_3 + \beta_1^{(1)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 0 + 0 = 0\\
+        z_2^{(1)} &= w_{21}^{(1)}x_1 + w_{22}^{(1)}x_2 + w_{23}^{(1)}x_3 + \beta_2^{(1)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 0 + 0 = 0 \\
+        z_3^{(1)} &= w_{31}^{(1)}x_1 + w_{32}^{(1)}x_2 + w_{33}^{(1)}x_3 + \beta_3^{(1)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 0 + 0 = 0
+    \end{cases}
+\end{align}
+
+aplicando a função de ativação temos
+
+\begin{align}
+    \begin{cases}
+        a_1^{(1)} &= \mathrm{ReLU}(z_1^{(1)}) = \mathrm{ReLU}(0) = 0 \\
+        a_2^{(1)} &= \mathrm{ReLU}(z_2^{(1)}) = \mathrm{ReLU}(0) = 0 \\
+        a_3^{(1)} &= \mathrm{ReLU}(z_3^{(1)}) = \mathrm{ReLU}(0) = 0
+    \end{cases}
+\end{align}
+
+Na parte linear da segunda camada oculta, temos
+\begin{align}
+    \begin{cases}
+        z_1^{(2)} &= w_{11}^{(2)}a_1^{(1)} + w_{12}^{(2)}a_2^{(1)} + w_{13}^{(2)}a_3^{(1)} + \beta_1^{(2)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 0 = 0\\
+        z_2^{(2)} &= w_{21}^{(2)}a_1^{(1)} + w_{22}^{(2)}a_2^{(1)} + w_{23}^{(2)}a_3^{(1)} + \beta_2^{(2)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 0 = 0 \\
+    \end{cases}
+\end{align}
+
+aplicando a função de ativação temos
+
+\begin{align}
+    \begin{cases}
+        a_1^{(2)} &= \mathrm{ReLU}(z_1^{(2)}) = \mathrm{ReLU}(0) = 0 \\
+        a_2^{(2)} &= \mathrm{ReLU}(z_2^{(2)}) = \mathrm{ReLU}(0) = 0 \\
+    \end{cases}
+\end{align}
+
+Finalmente, temos na saída
+
+\begin{equation}
+    z_1^{(3)} = w_{11}^{(3)}a_1^{(2)} + w_{12}^{(3)}a_2^{(2)} + \beta_1^{(3)} = 0 \cdot 0 + 0 \cdot 0 + 0 = 0
+\end{equation}
+
+gerando a previsão
+
+\begin{equation}
+    \hat{y} = \sigma \left( z_1^{(3)} \right) = \sigma(0) = \frac{1}{2}
+\end{equation}
+
+sendo que a saída esperada é $y = 0$.
+
+\subsubsection{Back Propagation}
+
+Usando a regra da cadeia, calculamos
+
+\begin{align}
+    \delta_1^{(3)} &= \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(3)}} \\
+    &= \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial \hat{y}} \frac{\partial \hat{y}}{\partial z_1^{(3)}} \\
+    &= \left(\frac{\hat{y} - y}{\hat{y}(1 - \hat{y})}\right) \sigma(z_1^{(3)})(1- \sigma(z_1^{(3)})) \\
+    &= \left(\frac{\hat{y} - y}{\hat{y}(1 - \hat{y})}\right) \hat{y}(1 - \hat{y}) \\
+    &= \hat{y} - y \\
+    &= \frac{1}{2} - 0 = \frac{1}{2}
+\end{align}
+
+Agora podemos calcular quais serão os valores atualizados dos parâmetros na camada de saída após essa primeira iteração:
+
+\begin{align}
+    w_{11}^{(3)} &\gets w_{11}^{(3)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{11}^{(3)}} \\
+    &= w_{11}^{(3)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(3)}}\frac{\partial z_1^{(3)} }{\partial w_{11}^{(3)}} \\
+    &= w_{11}^{(3)} - \alpha \delta_1^{(3)} a_1^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot \frac{1}{2} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{12}^{(3)} &\gets w_{12}^{(3)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{12}^{(3)}} \\
+    &= w_{12}^{(3)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(3)}}\frac{\partial z_1^{(3)} }{\partial w_{12}^{(3)}} \\
+    &= w_{12}^{(3)} - \alpha \delta_1^{(3)} a_2^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot \frac{1}{2} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_1^{(3)} &\gets \beta_1^{(3)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial \beta_1^{(3)}} \\
+    &= \beta_1^{(3)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(3)}}\frac{\partial z_1^{(3)} }{\partial \beta_1^{(3)}} \\
+    &= \beta_1^{(3)} - \alpha \delta_1^{(3)} \\
+    &= 0 - \frac{1}{10} \cdot \frac{1}{2}\\
+    &= -\frac{1}{20}
+\end{align}
+
+Agora podemos calcular os gradientes para a segunda camada oculta
+
+\begin{align}
+    \delta_{1}^{(2)} &= \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(2)}} \\
+    &= \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial \hat{y}} \frac{\partial \hat{y}}{\partial z_1^{(3)}} \frac{\partial z_1^{(3)}}{\partial a_1^{(2)}} \frac{\partial a_1^{(2)}}{\partial z_1^{(2)}} \\
+    &= \delta_1^{(3)} w_{11}^{(3)} \mathrm{ReLU}^\prime(z_1^{(2)}) \\
+    &= \frac{1}{2} \cdot 0 \cdot \mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \delta_{2}^{(2)} &= \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(2)}} \\
+    &= \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial \hat{y}} \frac{\partial \hat{y}}{\partial z_1^{(3)}} \frac{\partial z_1^{(3)}}{\partial a_2^{(2)}} \frac{\partial a_2^{(2)}}{\partial z_2^{(2)}} \\
+    &= \delta_1^{(3)} w_{12}^{(3)} \mathrm{ReLU}^\prime(z_2^{(2)}) \\
+    &= \frac{1}{2} \cdot 0 \cdot \mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+e enfim quais serão os valores atualizados dos parâmetros na segunda camada oculta após essa primeira iteração:
+
+\begin{align}
+    w_{11}^{(2)} &\gets w_{11}^{(2)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{11}^{(2)}} \\
+    &= w_{11}^{(2)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(2)}}\frac{\partial z_1^{(2)} }{\partial w_{11}^{(2)}} \\
+    &= w_{11}^{(2)} - \alpha \delta_1^{(2)} a_1^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{12}^{(2)} &\gets w_{12}^{(2)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{12}^{(2)}} \\
+    &= w_{12}^{(2)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(2)}}\frac{\partial z_1^{(2)} }{\partial w_{12}^{(2)}} \\
+    &= w_{12}^{(2)} - \alpha \delta_1^{(2)} a_2^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{13}^{(2)} &\gets w_{13}^{(2)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{13}^{(2)}} \\
+    &= w_{13}^{(2)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(2)}}\frac{\partial z_1^{(2)} }{\partial w_{13}^{(2)}} \\
+    &= w_{13}^{(2)} - \alpha \delta_1^{(2)} a_3^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{21}^{(2)} &\gets w_{21}^{(2)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{21}^{(2)}} \\
+    &= w_{21}^{(2)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(2)}}\frac{\partial z_2^{(2)} }{\partial w_{21}^{(2)}} \\
+    &= w_{21}^{(2)} - \alpha \delta_2^{(2)} a_1^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{22}^{(2)} &\gets w_{22}^{(2)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{22}^{(2)}} \\
+    &= w_{22}^{(2)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(2)}}\frac{\partial z_2^{(2)} }{\partial w_{22}^{(2)}} \\
+    &= w_{22}^{(2)} - \alpha \delta_2^{(2)} a_2^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{23}^{(2)} &\gets w_{23}^{(2)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{23}^{(2)}} \\
+    &= w_{23}^{(2)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(2)}}\frac{\partial z_2^{(2)} }{\partial w_{23}^{(2)}} \\
+    &= w_{23}^{(2)} - \alpha \delta_2^{(2)} a_3^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_1^{(2)} &\gets \beta_1^{(2)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial \beta_1^{(2)}} \\
+    &= \beta_1^{(2)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(2)}}\frac{\partial z_1^{(2)} }{\partial \beta_1^{(2)}} \\
+    &= \beta_1^{(2)} - \alpha \delta_1^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_2^{(2)} &\gets \beta_2^{(2)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial \beta_2^{(2)}} \\
+    &= \beta_2^{(2)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(2)}}\frac{\partial z_2^{(2)} }{\partial \beta_2^{(2)}} \\
+    &= \beta_2^{(2)} - \alpha \delta_2^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+Agora podemos calcular os gradientes para a primeira camada oculta
+
+\begin{align}
+    \delta_{1}^{(1)} &= \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(1)}} \\
+    &= \left(\delta_1^{(2)}w_{11}^{(2)} + \delta_2^{(2)}w_{21}^{(2)}\right) \mathrm{ReLU}^\prime(z_1^{(1)}) \\
+    &= \left(0 \cdot 0 + 0 \cdot 0\right) \mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \delta_{2}^{(1)} &= \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(1)}} \\
+    &= \left(\delta_1^{(2)}w_{12}^{(2)} + \delta_2^{(2)}w_{22}^{(2)}\right) \mathrm{ReLU}^\prime(z_2^{(1)}) \\
+    &= \left(0 \cdot 0 + 0 \cdot 0\right) \mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \delta_{3}^{(1)} &= \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_3^{(1)}} \\
+    &= \left(\delta_1^{(2)}w_{13}^{(2)} + \delta_2^{(2)}w_{23}^{(2)}\right) \mathrm{ReLU}^\prime(z_3^{(1)}) \\
+    &= \left(0 \cdot 0 + 0 \cdot 0\right) \mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+e enfim quais serão os valores atualizados dos parâmetros na segunda camada oculta após essa primeira iteração:
+
+\begin{align}
+    w_{11}^{(1)} &\gets w_{11}^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{11}^{(1)}} \\
+    &= w_{11}^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(1)}}\frac{\partial z_1^{(1)} }{\partial w_{11}^{(1)}} \\
+    &= w_{11}^{(1)} - \alpha \delta_1^{(1)} x_1 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{12}^{(1)} &\gets w_{12}^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{12}^{(1)}} \\
+    &= w_{12}^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(1)}}\frac{\partial z_1^{(1)} }{\partial w_{12}^{(1)}} \\
+    &= w_{12}^{(1)} - \alpha \delta_1^{(1)} x_2 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{13}^{(1)} &\gets w_{13}^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{13}^{(1)}} \\
+    &= w_{13}^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(1)}}\frac{\partial z_1^{(1)} }{\partial w_{13}^{(1)}} \\
+    &= w_{13}^{(1)} - \alpha \delta_1^{(1)} x_3 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{21}^{(1)} &\gets w_{21}^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{21}^{(1)}} \\
+    &= w_{21}^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(1)}}\frac{\partial z_2^{(1)} }{\partial w_{21}^{(1)}} \\
+    &= w_{21}^{(1)} - \alpha \delta_2^{(1)} x_1 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{22}^{(1)} &\gets w_{22}^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{22}^{(1)}} \\
+    &= w_{22}^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(1)}}\frac{\partial z_2^{(1)} }{\partial w_{22}^{(1)}} \\
+    &= w_{22}^{(1)} - \alpha \delta_2^{(1)} x_2 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{23}^{(1)} &\gets w_{23}^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{23}^{(1)}} \\
+    &= w_{23}^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(1)}}\frac{\partial z_2^{(1)} }{\partial w_{23}^{(1)}} \\
+    &= w_{23}^{(1)} - \alpha \delta_2^{(1)} x_3 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{31}^{(1)} &\gets w_{31}^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{31}^{(1)}} \\
+    &= w_{31}^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_3^{(1)}}\frac{\partial z_3^{(1)} }{\partial w_{31}^{(1)}} \\
+    &= w_{31}^{(1)} - \alpha \delta_3^{(1)} x_1 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{32}^{(1)} &\gets w_{32}^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{32}^{(1)}} \\
+    &= w_{32}^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_3^{(1)}}\frac{\partial z_3^{(1)} }{\partial w_{32}^{(1)}} \\
+    &= w_{32}^{(1)} - \alpha \delta_3^{(1)} x_2 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{33}^{(1)} &\gets w_{33}^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial w_{33}^{(1)}} \\
+    &= w_{33}^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_3^{(1)}}\frac{\partial z_3^{(1)} }{\partial w_{33}^{(1)}} \\
+    &= w_{33}^{(1)} - \alpha \delta_3^{(1)} x_3 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_1^{(1)} &\gets \beta_1^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial \beta_1^{(1)}} \\
+    &= \beta_1^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_1^{(1)}}\frac{\partial z_1^{(1)} }{\partial \beta_1^{(1)}} \\
+    &= \beta_1^{(1)} - \alpha \delta_1^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_2^{(1)} &\gets \beta_2^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial \beta_2^{(1)}} \\
+    &= \beta_2^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_2^{(1)}}\frac{\partial z_2^{(1)} }{\partial \beta_2^{(1)}} \\
+    &= \beta_2^{(1)} - \alpha \delta_2^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_3^{(1)} &\gets \beta_3^{(1)} - \alpha \frac{\partial  \mathrm{Loss}_{\mathrm{BCE}}}{\partial \beta_3^{(1)}} \\
+    &= \beta_3^{(1)} - \alpha \frac{\partial \mathrm{Loss}_{\mathrm{BCE}}}{\partial z_3^{(1)}}\frac{\partial z_3^{(1)} }{\partial \beta_3^{(1)}} \\
+    &= \beta_3^{(1)} - \alpha \delta_3^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\subsubsection{Pesos e bias atualizados}
+\begin{tcolorbox}[colback=blue!5!white]
+Após a primeira iteração do SGD, temos os seguintes pesos e bias
+\begin{align}
+    W^{(1)} &= \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix} \text{ e } \beta^{(1)} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} \\[2em]
+    W^{(2)} &= \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix} \text{ e } \beta^{(2)} = \begin{pmatrix} 0 \\ 0 \end{pmatrix} \\[2em]
+    W^{(3)} &= \begin{pmatrix} 0 & 0 \end{pmatrix} \text{ e } \beta^{(3)} = \begin{pmatrix} -\frac{1}{20} \end{pmatrix}
+\end{align}
+\end{tcolorbox}
+
+\subsection{Segunda iteração do SGD}
+
+Na terceira iteração vamos utilizar a entrada
+$$
+x_1 = 0 \qquad x_2 = 0 \qquad x_3 = 1
+$$
+e utilizamos os pesos e bias atualizados ao final da segunda iteração.
+
+\subsubsection{Forward Pass}
+
+Na parte linear da primeira camada oculta, temos
+\begin{align}
+    \begin{cases}
+        z_1^{(1)} &= w_{11}^{(1)}x_1 + w_{12}^{(1)}x_2 + w_{13}^{(1)}x_3 + \beta_1^{(1)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 1 + 0 = 0\\
+        z_2^{(1)} &= w_{21}^{(1)}x_1 + w_{22}^{(1)}x_2 + w_{23}^{(1)}x_3 + \beta_2^{(1)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 1 + 0 = 0 \\
+        z_3^{(1)} &= w_{31}^{(1)}x_1 + w_{32}^{(1)}x_2 + w_{33}^{(1)}x_3 + \beta_3^{(1)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 1 + 0 = 0
+    \end{cases}
+\end{align}
+
+aplicando a função de ativação temos
+
+\begin{align}
+    \begin{cases}
+        a_1^{(1)} &= \mathrm{ReLU}(z_1^{(1)}) = \mathrm{ReLU}(0) = 0 \\
+        a_2^{(1)} &= \mathrm{ReLU}(z_2^{(1)}) = \mathrm{ReLU}(0) = 0 \\
+        a_3^{(1)} &= \mathrm{ReLU}(z_3^{(1)}) = \mathrm{ReLU}(0) = 0
+    \end{cases}
+\end{align}
+
+Na parte linear da segunda camada oculta, temos
+\begin{align}
+    \begin{cases}
+        z_1^{(2)} &= w_{11}^{(2)}a_1^{(1)} + w_{12}^{(2)}a_2^{(1)} + w_{13}^{(2)}a_3^{(1)} + \beta_1^{(2)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 0 = 0\\
+        z_2^{(2)} &= w_{21}^{(2)}a_1^{(1)} + w_{22}^{(2)}a_2^{(1)} + w_{23}^{(2)}a_3^{(1)} + \beta_2^{(2)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 0 = 0 \\
+    \end{cases}
+\end{align}
+
+aplicando a função de ativação temos
+
+\begin{align}
+    \begin{cases}
+        a_1^{(2)} &= \mathrm{ReLU}(z_1^{(2)}) = \mathrm{ReLU}(0) = 0 \\
+        a_2^{(2)} &= \mathrm{ReLU}(z_2^{(2)}) = \mathrm{ReLU}(0) = 0 \\
+    \end{cases}
+\end{align}
+
+Finalmente, temos na saída
+
+\begin{equation}
+    z_1^{(3)} = w_{11}^{(3)}a_1^{(2)} + w_{12}^{(3)}a_2^{(2)} + \beta_1^{(3)} = 0 \cdot 0 + 0 \cdot 0 - \frac{1}{20} = - \frac{1}{20}
+\end{equation}
+
+gerando a previsão
+
+\begin{equation}
+    \hat{y} = \sigma \left( z_1^{(3)} \right) = \sigma\left(- \frac{1}{20} \right) \approx 0,4875
+\end{equation}
+
+sendo que a saída esperada é $y = 0$.
+
+\subsubsection{Back Propagation}
+
+Usando a fórmula que calcumos na primeira iteração, temos o gradiente
+
+\begin{align}
+    \delta_1^{(3)} &= \hat{y} - y \\
+    &= 0,4875
+\end{align}
+
+Agora podemos calcular quais serão os valores atualizados dos parâmetros na camada de saída após essa primeira iteração, novamente aproveitando as fórmulas que já calculamos
+
+\begin{align}
+    w_{11}^{(3)} &\gets w_{11}^{(3)} - \alpha \delta_1^{(3)} a_1^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot 0,4875 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{12}^{(3)} &\gets w_{12}^{(3)} - \alpha \delta_1^{(3)} a_2^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot 0,4875 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_1^{(3)} &\gets \beta_1^{(3)} - \alpha \delta_1^{(3)} \\
+    &= -\frac{1}{20} - \frac{1}{10} \cdot 0,4875 \\
+    &= -0.09875
+\end{align}
+
+Agora podemos calcular os gradientes para a segunda camada oculta
+
+\begin{align}
+    \delta_{1}^{(2)} &= \delta_1^{(3)} w_{11}^{(3)} \mathrm{ReLU}^\prime(z_1^{(2)}) \\
+    &= 0,4875 \cdot 0 \cdot \mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \delta_{2}^{(2)} &= \delta_1^{(3)} w_{12}^{(3)} \mathrm{ReLU}^\prime(z_2^{(2)}) \\
+    &= 0,4875 \cdot 0 \cdot \mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+e enfim quais serão os valores atualizados dos parâmetros na segunda camada oculta após essa primeira iteração:
+
+\begin{align}
+    w_{11}^{(2)} &\gets w_{11}^{(2)} - \alpha \delta_1^{(2)} a_1^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{12}^{(2)} &\gets w_{12}^{(2)} - \alpha \delta_1^{(2)} a_2^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{13}^{(2)} &\gets w_{13}^{(2)} - \alpha \delta_1^{(2)} a_3^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{21}^{(2)} &\gets w_{21}^{(2)} - \alpha \delta_2^{(2)} a_1^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{22}^{(2)} &\gets w_{22}^{(2)} - \alpha \delta_2^{(2)} a_2^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{23}^{(2)} &\gets w_{23}^{(2)} - \alpha \delta_2^{(2)} a_3^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_1^{(2)} &\gets \beta_1^{(2)} - \alpha \delta_1^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_2^{(2)} &\gets \beta_2^{(2)} - \alpha \delta_2^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+Agora podemos calcular os gradientes para a primeira camada oculta
+
+\begin{align}
+    \delta_{1}^{(1)} &= \left(\delta_1^{(2)}w_{11}^{(2)} + \delta_2^{(2)}w_{21}^{(2)}\right)\mathrm{ReLU}^\prime(z_1^{(1)}) \\
+    &= \left(0 \cdot 0 + 0 \cdot 0\right)\mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \delta_{2}^{(1)} &= \left(\delta_1^{(2)}w_{12}^{(2)} + \delta_2^{(2)}w_{22}^{(2)}\right)\mathrm{ReLU}^\prime(z_2^{(1)}) \\
+    &= \left(0 \cdot 0 + 0 \cdot 0\right)\mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \delta_{3}^{(1)} &= \left(\delta_1^{(2)}w_{13}^{(2)} + \delta_2^{(2)}w_{23}^{(2)}\right)\mathrm{ReLU}^\prime(z_3^{(1)}) \\
+    &= \left(0 \cdot 0 + 0 \cdot 0\right)\mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+e enfim quais serão os valores atualizados dos parâmetros na segunda camada oculta após essa primeira iteração:
+
+\begin{align}
+    w_{11}^{(1)} &\gets w_{11}^{(1)} - \alpha \delta_1^{(1)} x_1 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{12}^{(1)} &\gets w_{12}^{(1)} - \alpha \delta_1^{(1)} x_2 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{13}^{(1)} &\gets w_{13}^{(1)} - \alpha \delta_1^{(1)} x_3 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 1 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{21}^{(1)} &\gets w_{21}^{(1)} - \alpha \delta_2^{(1)} x_1 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{22}^{(1)} &\gets w_{22}^{(1)} - \alpha \delta_2^{(1)} x_2 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{23}^{(1)} &\gets w_{23}^{(1)} - \alpha \delta_2^{(1)} x_3 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 1 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{31}^{(1)} &\gets w_{31}^{(1)} - \alpha \delta_3^{(1)} x_1 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{32}^{(1)} &\gets w_{32}^{(1)} - \alpha \delta_3^{(1)} x_2 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{33}^{(1)} &\gets w_{33}^{(1)} - \alpha \delta_3^{(1)} x_3 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 1 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_1^{(1)} &\gets \beta_1^{(1)} - \alpha \delta_1^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_2^{(1)} &\gets \beta_2^{(1)} - \alpha \delta_2^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_3^{(1)} &\gets \beta_3^{(1)} - \alpha \delta_3^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\subsubsection{Pesos e bias atualizados}
+\begin{tcolorbox}[colback=blue!5!white]
+Após a segunda iteração do SGD, temos os seguintes pesos e bias
+\begin{align}
+    W^{(1)} &= \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix} \text{ e } \beta^{(1)} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} \\[2em]
+    W^{(2)} &= \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix} \text{ e } \beta^{(2)} = \begin{pmatrix} 0 \\ 0 \end{pmatrix} \\[2em]
+    W^{(3)} &= \begin{pmatrix} 0 & 0 \end{pmatrix} \text{ e } \beta^{(3)} = \begin{pmatrix}-0.09875 \end{pmatrix}
+\end{align}
+\end{tcolorbox}
+
+\subsection{Terceira iteração do SGD}
+
+Na segunda iteração vamos utilizar a entrada
+$$
+x_1 = 0 \qquad x_2 = 1 \qquad x_3 = 0
+$$
+e utilizamos os pesos e bias atualizados ao final da primeira iteração.
+
+\subsubsection{Forward Pass}
+
+Na parte linear da primeira camada oculta, temos
+\begin{align}
+    \begin{cases}
+        z_1^{(1)} &= w_{11}^{(1)}x_1 + w_{12}^{(1)}x_2 + w_{13}^{(1)}x_3 + \beta_1^{(1)} = 0 \cdot 0 + 0 \cdot 1 + 0 \cdot 0 + 0 = 0\\
+        z_2^{(1)} &= w_{21}^{(1)}x_1 + w_{22}^{(1)}x_2 + w_{23}^{(1)}x_3 + \beta_2^{(1)} = 0 \cdot 0 + 0 \cdot 1 + 0 \cdot 0 + 0 = 0 \\
+        z_3^{(1)} &= w_{31}^{(1)}x_1 + w_{32}^{(1)}x_2 + w_{33}^{(1)}x_3 + \beta_3^{(1)} = 0 \cdot 0 + 0 \cdot 1 + 0 \cdot 0 + 0 = 0
+    \end{cases}
+\end{align}
+
+aplicando a função de ativação temos
+
+\begin{align}
+    \begin{cases}
+        a_1^{(1)} &= \mathrm{ReLU}(z_1^{(1)}) = \mathrm{ReLU}(0) = 0 \\
+        a_2^{(1)} &= \mathrm{ReLU}(z_2^{(1)}) = \mathrm{ReLU}(0) = 0 \\
+        a_3^{(1)} &= \mathrm{ReLU}(z_3^{(1)}) = \mathrm{ReLU}(0) = 0
+    \end{cases}
+\end{align}
+
+Na parte linear da segunda camada oculta, temos
+\begin{align}
+    \begin{cases}
+        z_1^{(2)} &= w_{11}^{(2)}a_1^{(1)} + w_{12}^{(2)}a_2^{(1)} + w_{13}^{(2)}a_3^{(1)} + \beta_1^{(2)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 0 = 0\\
+        z_2^{(2)} &= w_{21}^{(2)}a_1^{(1)} + w_{22}^{(2)}a_2^{(1)} + w_{23}^{(2)}a_3^{(1)} + \beta_2^{(2)} = 0 \cdot 0 + 0 \cdot 0 + 0 \cdot 0 = 0 \\
+    \end{cases}
+\end{align}
+
+aplicando a função de ativação temos
+
+\begin{align}
+    \begin{cases}
+        a_1^{(2)} &= \mathrm{ReLU}(z_1^{(2)}) = \mathrm{ReLU}(0) = 0 \\
+        a_2^{(2)} &= \mathrm{ReLU}(z_2^{(2)}) = \mathrm{ReLU}(0) = 0 \\
+    \end{cases}
+\end{align}
+
+Finalmente, temos na saída
+
+\begin{equation}
+    z_1^{(3)} = w_{11}^{(3)}a_1^{(2)} + w_{12}^{(3)}a_2^{(2)} + \beta_1^{(3)} = 0 \cdot 0 + 0 \cdot 0 - 0.09875 = - 0.09875
+\end{equation}
+
+gerando a previsão
+
+\begin{equation}
+    \hat{y} = \sigma \left( z_1^{(3)} \right) = \sigma\left(- 0.09875 \right) \approx 0,47533
+\end{equation}
+
+sendo que a saída esperada é $y = 1$.
+
+\subsubsection{Back Propagation}
+
+Usando a fórmula obtida anteriormente, temos
+\begin{align}
+    \delta_1^{(3)} &= \hat{y} - y \\
+    &= 0,47533 - 1 = -0,52467
+\end{align}
+
+Agora podemos calcular quais serão os valores atualizados dos parâmetros na camada de saída após essa terceira iteração, novamente aproveitando as fórmulas que já calculamos
+
+\begin{align}
+    w_{11}^{(3)} &\gets w_{11}^{(3)} - \alpha \delta_1^{(3)} a_1^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot (-0,52467) \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{12}^{(3)} &\gets w_{12}^{(3)} - \alpha \delta_1^{(3)} a_2^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot (-0,52467) \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_1^{(3)} &\gets \beta_1^{(3)} - \alpha \delta_1^{(3)} \\
+    &= -0,09875 - \frac{1}{10} \cdot (-0,52467) \\
+    &= -0,046283 \approx -0,04628
+\end{align}
+
+Agora podemos calcular os gradientes para a segunda camada oculta
+
+\begin{align}
+    \delta_{1}^{(2)} &= \delta_1^{(3)} w_{11}^{(3)} \mathrm{ReLU}^\prime(z_1^{(2)}) \\
+    &= -0,52467 \cdot 0 \cdot \mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \delta_{2}^{(2)} &= \delta_1^{(3)} w_{12}^{(3)} \mathrm{ReLU}^\prime(z_2^{(2)}) \\
+    &= -0,52467 \cdot 0 \cdot \mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+e enfim quais serão os valores atualizados dos parâmetros na segunda camada oculta após essa terceira iteração:
+
+\begin{align}
+    w_{11}^{(2)} &\gets w_{11}^{(2)} - \alpha \delta_1^{(2)} a_1^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{12}^{(2)} &\gets w_{12}^{(2)} - \alpha \delta_1^{(2)} a_2^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{13}^{(2)} &\gets w_{13}^{(2)} - \alpha \delta_1^{(2)} a_3^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{21}^{(2)} &\gets w_{21}^{(2)} - \alpha \delta_2^{(2)} a_1^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{22}^{(2)} &\gets w_{22}^{(2)} - \alpha \delta_2^{(2)} a_2^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{23}^{(2)} &\gets w_{23}^{(2)} - \alpha \delta_2^{(2)} a_3^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_1^{(2)} &\gets \beta_1^{(2)} - \alpha \delta_1^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_2^{(2)} &\gets \beta_2^{(2)} - \alpha \delta_2^{(2)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+Agora podemos calcular os gradientes para a primeira camada oculta
+
+\begin{align}
+    \delta_{1}^{(1)} &= \left(\delta_1^{(2)}w_{11}^{(2)} + \delta_2^{(2)}w_{21}^{(2)}\right)\mathrm{ReLU}^\prime(z_1^{(1)}) \\
+    &= \left(0 \cdot 0 + 0 \cdot 0\right)\mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \delta_{2}^{(1)} &= \left(\delta_1^{(2)}w_{12}^{(2)} + \delta_2^{(2)}w_{22}^{(2)}\right)\mathrm{ReLU}^\prime(z_2^{(1)}) \\
+    &= \left(0 \cdot 0 + 0 \cdot 0\right)\mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \delta_{3}^{(1)} &= \left(\delta_1^{(2)}w_{13}^{(2)} + \delta_2^{(2)}w_{23}^{(2)}\right)\mathrm{ReLU}^\prime(z_3^{(1)}) \\
+    &= \left(0 \cdot 0 + 0 \cdot 0\right)\mathrm{ReLU}^\prime(0) \\
+    &= 0
+\end{align}
+
+e enfim quais serão os valores atualizados dos parâmetros na primeira camada oculta após essa terceira iteração:
+
+\begin{align}
+    w_{11}^{(1)} &\gets w_{11}^{(1)} - \alpha \delta_1^{(1)} x_1 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{12}^{(1)} &\gets w_{12}^{(1)} - \alpha \delta_1^{(1)} x_2 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 1 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{13}^{(1)} &\gets w_{13}^{(1)} - \alpha \delta_1^{(1)} x_3 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{21}^{(1)} &\gets w_{21}^{(1)} - \alpha \delta_2^{(1)} x_1 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{22}^{(1)} &\gets w_{22}^{(1)} - \alpha \delta_2^{(1)} x_2 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 1 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{23}^{(1)} &\gets w_{23}^{(1)} - \alpha \delta_2^{(1)} x_3 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{31}^{(1)} &\gets w_{31}^{(1)} - \alpha \delta_3^{(1)} x_1 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{32}^{(1)} &\gets w_{32}^{(1)} - \alpha \delta_3^{(1)} x_2 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 1 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    w_{33}^{(1)} &\gets w_{33}^{(1)} - \alpha \delta_3^{(1)} x_3 \\
+    &= 0 - \frac{1}{10} \cdot 0 \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_1^{(1)} &\gets \beta_1^{(1)} - \alpha \delta_1^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_2^{(1)} &\gets \beta_2^{(1)} - \alpha \delta_2^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\begin{align}
+    \beta_3^{(1)} &\gets \beta_3^{(1)} - \alpha \delta_3^{(1)} \\
+    &= 0 - \frac{1}{10} \cdot 0 \\
+    &= 0
+\end{align}
+
+\subsubsection{Pesos e bias atualizados}
+\begin{tcolorbox}[colback=blue!5!white]
+Após a terceira iteração do SGD, temos os seguintes pesos e bias
+\begin{align}
+    W^{(1)} &= \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix} \text{ e } \beta^{(1)} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} \\[2em]
+    W^{(2)} &= \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix} \text{ e } \beta^{(2)} = \begin{pmatrix} 0 \\ 0 \end{pmatrix} \\[2em]
+    W^{(3)} &= \begin{pmatrix} 0 & 0 \end{pmatrix} \text{ e } \beta^{(3)} = \begin{pmatrix}-0,04628 \end{pmatrix}
+\end{align}
+\end{tcolorbox}
+
+É importante observar como a escolha de inicializar todos os pesos e bias com zero prejudicou essas iterações do treinamento. Poderíamos ter visto muito mais atualizações com as fórmulas que nós obtivemos se os valores iniciais dos pesos e bias fossem não-nulos.
+
+\section{(item b) Inferências na rede treinada}
+
+Como a esmagadora maioria dos pesos e biais continuam nulos, fica fácil fazer as inferências. Sabemos que na parte linear da primeira camada oculta, todos os forward passes vão obter
+\begin{align}
+    \begin{cases}
+        z_1^{(1)} &= w_{11}^{(1)}x_1 + w_{12}^{(1)}x_2 + w_{13}^{(1)}x_3 + \beta_1^{(1)} = 0 \cdot x_1 + 0 \cdot x_2 + 0 \cdot x_3 + 0 = 0\\
+        z_2^{(1)} &= w_{21}^{(1)}x_1 + w_{22}^{(1)}x_2 + w_{23}^{(1)}x_3 + \beta_2^{(1)} = 0 \cdot x_1 + 0 \cdot x_2 + 0 \cdot x_3 + 0 = 0 \\
+        z_3^{(1)} &= w_{31}^{(1)}x_1 + w_{32}^{(1)}x_2 + w_{33}^{(1)}x_3 + \beta_3^{(1)} = 0 \cdot x_1 + 0 \cdot x_2 + 0 \cdot x_3 + 0 = 0
+    \end{cases}
+\end{align}
+
+dessa forma sabemos que na saída vamos ter
+
+\begin{equation}
+    z_1^{(3)} = w_{11}^{(3)}a_1^{(2)} + w_{12}^{(3)}a_2^{(2)} + \beta_1^{(3)} = \beta_1^{(3)} = -0,04628
+\end{equation}
+
+gerando a previsão
+
+\begin{equation}
+    \hat{y} = \sigma \left( z_1^{(3)} \right) = \sigma\left(-0,04628 \right) \approx 0,4884
+\end{equation}
+
+para todas as linhas da tabela verdade.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{ccc|c}
+    \toprule
+    $A$ & $B$ & $C$ & $\hat{y}$ \\
+    \midrule
+    0 & 0 & 0 & 0,4884 \\
+    0 & 0 & 1 & 0,4884 \\
+    0 & 1 & 0 & 0,4884 \\
+    0 & 1 & 1 & 0,4884 \\
+    1 & 0 & 0 & 0,4884 \\
+    1 & 0 & 1 & 0,4884 \\
+    1 & 1 & 0 & 0,4884 \\
+    1 & 1 & 1 & 0,4884 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Inferências após 3 iterações do SGD}
+  \label{tab:tabela_verdade}
+\end{table}
+
+\newpage
+
+\section{(item c) Classes previstas e acurácia}
+
+Como todas as inferências estão abaixo de $0,5$, temos $\hat{Y} = 0$ para todas as linhas da tabela verdade.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{ccc|cc}
+    \toprule
+    $A$ & $B$ & $C$ & $\hat{Y}$ & $y$ \\
+    \midrule
+    0 & 0 & 0 & \textcolor{green}{0} & 0 \\
+    0 & 0 & 1 & \textcolor{green}{0} & 0 \\
+    0 & 1 & 0 & \textcolor{red}{0} & 1 \\
+    0 & 1 & 1 & \textcolor{red}{0} & 1 \\
+    1 & 0 & 0 & \textcolor{red}{0} & 1 \\
+    1 & 0 & 1 & \textcolor{red}{0} & 1 \\
+    1 & 1 & 0 & \textcolor{green}{0} & 0\\
+    1 & 1 & 1 & \textcolor{red}{0} & 1\\
+    \bottomrule
+  \end{tabular}
+  \caption{Inferências com conversão em classes após 3 iterações do SGD}
+  \label{tab:tabela_verdade_classes}
+\end{table}
+
+Com base na tabela de inferências e pela matrix de confusão, calculamos a acurácia da rede
+$$
+\text{acurácia} = \frac{\mathrm{VP}+\mathrm{VN}}{\mathrm{VP}+\mathrm{FP}+\mathrm{VN}+\mathrm{FN}} = \frac{3}{8} = 0,375
+$$
+
+\begin{table}[htbp]
+  \centering
+  \vspace{0.2cm}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{cc|cc}
+    \multicolumn{2}{c}{} & \multicolumn{2}{c}{$\hat{Y}$}\\
+    \multicolumn{2}{c}{} & \textbf{Positivo (1)} & \textbf{Negativo (0)} \\
+    \midrule
+    \multirow{2}{*}{$Y$}
+      & \textbf{Positivo (1)} & \cellcolor{truepos}\textbf{VP} = 0 & \cellcolor{falses}\textbf{FN} = 5 \\
+      & \textbf{Negativo (0)} & \cellcolor{falses}\textbf{FP} = 0  & \cellcolor{truepos}\textbf{VN} = 3 \\
+    \midrule
+  \end{tabular}
+  \caption{Matriz de confusão para calcular acurácia da rede}
+  \label{tab:matriz_confusao_colorida}
+\end{table}
+
+
+\end{document}
